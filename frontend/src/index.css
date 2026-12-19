@@ -1,12 +1,30 @@
 :root {
+  /* Typography */
   font-family: Arial, Helvetica, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  color: #1f2937;
-  background-color: #f9fafb;
+  /* Colors */
+  --primary-color: #2563eb;
+  --success-color: #16a34a;
+  --danger-color: #dc2626;
+
+  /* Backgrounds */
+  --page-background: #f9fafb;
+  --card-background: #ffffff;
+  --background-secondary: #f3f4f6;
+
+  /* Text */
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+
+  /* Borders */
+  --border-color: #e5e7eb;
+
+  color: var(--text-primary);
+  background-color: var(--page-background);
 }
 
 * {

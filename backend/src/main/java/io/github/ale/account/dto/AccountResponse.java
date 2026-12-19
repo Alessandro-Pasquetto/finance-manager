@@ -1,4 +1,12 @@
 package io.github.ale.account.dto;
 
-public class AccountResponse {
+import java.math.BigDecimal;
+
+public record AccountResponse(
+        Long id,
+        String name,
+        String bank,
+        String iban,
+        BigDecimal balance
+) {
 }

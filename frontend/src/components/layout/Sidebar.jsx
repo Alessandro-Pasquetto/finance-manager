@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
     LayoutDashboard,
@@ -6,12 +7,16 @@ import {
     ChartNoAxesCombined,
     FileChartColumn,
     Settings,
-    LogOut
+    LogOut,
+    Menu,
+    X
 } from 'lucide-react';
 
 import './Sidebar.css';
 
 function Sidebar({ onLogout }) {
+    const [isOpen, setIsOpen] = useState(false);
+
     const menuItems = [
         { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
         { name: 'Accounts', path: '/accounts', icon: Wallet },
@@ -20,50 +25,90 @@ function Sidebar({ onLogout }) {
         { name: 'Reports', path: '/reports', icon: FileChartColumn },
     ];
 
+    function closeSidebar() {
+        setIsOpen(false);
+    }
+
     return (
-        <aside className="sidebar">
-            <div className="sidebar-header">
-                <h2>Finance Manager</h2>
-            </div>
+        <>
+            {!isOpen && (
+                <button
+                    className="sidebar-toggle"
+                    onClick={() => setIsOpen(true)}
+                    aria-label="Open menu"
+                >
+                    <Menu size={24} />
+                </button>
+            )}
 
-            <nav className="sidebar-nav">
-                <div className="sidebar-menu">
-                    {menuItems.map((item) => {
-                        const Icon = item.icon;
+            {isOpen && (
+                <button
+                    className="sidebar-overlay"
+                    onClick={closeSidebar}
+                    aria-label="Close menu"
+                />
+            )}
 
-                        return (
-                            <NavLink
-                                key={item.name}
-                                to={item.path}
-                                className={({ isActive }) =>
-                                    `sidebar-link ${isActive ? 'active' : ''}`
-                                }
-                            >
-                                <Icon size={20} />
-                                <span>{item.name}</span>
-                            </NavLink>
-                        );
-                    })}
-                </div>
+            <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
+                <div className="sidebar-header">
+                    <h2>Finance Manager</h2>
 
-                <div className="sidebar-bottom">
-                    <NavLink
-                        to="/settings"
-                        className={({ isActive }) =>
-                            `sidebar-link ${isActive ? 'active' : ''}`
-                        }
+                    <button
+                        className="sidebar-close"
+                        onClick={closeSidebar}
+                        aria-label="Close menu"
                     >
-                        <Settings size={20} />
-                        <span>Settings</span>
-                    </NavLink>
-
-                    <button className="sidebar-link logout-button" onClick={onLogout}>
-                        <LogOut size={20} />
-                        <span>Logout</span>
+                        <X size={24} />
                     </button>
                 </div>
-            </nav>
-        </aside>
+
+                <nav className="sidebar-nav">
+                    <div className="sidebar-menu">
+                        {menuItems.map((item) => {
+                            const Icon = item.icon;
+
+                            return (
+                                <NavLink
+                                    key={item.name}
+                                    to={item.path}
+                                    onClick={closeSidebar}
+                                    className={({ isActive }) =>
+                                        `sidebar-link ${isActive ? 'active' : ''}`
+                                    }
+                                >
+                                    <Icon size={20} />
+                                    <span>{item.name}</span>
+                                </NavLink>
+                            );
+                        })}
+                    </div>
+
+                    <div className="sidebar-bottom">
+                        <NavLink
+                            to="/settings"
+                            onClick={closeSidebar}
+                            className={({ isActive }) =>
+                                `sidebar-link ${isActive ? 'active' : ''}`
+                            }
+                        >
+                            <Settings size={20} />
+                            <span>Settings</span>
+                        </NavLink>
+
+                        <button
+                            className="sidebar-link logout-button"
+                            onClick={() => {
+                                closeSidebar();
+                                onLogout();
+                            }}
+                        >
+                            <LogOut size={20} />
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </nav>
+            </aside>
+        </>
     );
 }
 

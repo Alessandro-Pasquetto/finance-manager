@@ -1,0 +1,312 @@
+.accounts-page {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+/* Header */
+.accounts-header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 8px;
+}
+
+.accounts-header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* Balance Distribution */
+.distribution-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: var(--card-background);
+    padding: 24px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.distribution-card h2 {
+    align-self: flex-start;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.distribution-total {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 20px;
+}
+
+.distribution-total span {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.distribution-total h3 {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.distribution-chart {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 650px;
+    height: 190px;
+    margin-top: 8px;
+}
+
+.distribution-chart > div:first-child {
+    width: 100%;
+    height: 100%;
+}
+
+.distribution-legend {
+    position: absolute;
+    left: clamp(50%, calc(50% + 170px), calc(100% - 150px));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 150px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    border-radius: 3px;
+}
+
+.legend-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.legend-info span {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.legend-info strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Accounts List */
+.accounts-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.accounts-list-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.add-account-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.add-account-button:hover {
+    background-color: #1d4ed8;
+}
+
+.accounts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.account-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.account-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.account-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background-color: #eff6ff;
+    color: var(--primary-color);
+    border-radius: 10px;
+}
+
+.account-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+}
+
+.account-info h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.account-info span {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.account-iban {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-balance {
+    text-align: right;
+}
+
+.account-balance span {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.account-balance h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 6px 0 0;
+}
+
+.account-arrow {
+    flex-shrink: 0;
+    color: #9ca3af;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .distribution-chart {
+        height: auto;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .distribution-chart > div:first-child {
+        height: 190px;
+        flex: 0 0 190px;
+    }
+
+    .distribution-legend {
+        position: static;
+        transform: none;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 650px) {
+    .distribution-chart {
+        height: auto;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .distribution-chart > div:first-child {
+        height: 190px;
+        flex: 0 0 190px;
+    }
+
+    .distribution-legend {
+        position: static;
+        transform: none;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .accounts-list-header {
+        align-items: center;
+    }
+
+    .add-account-button {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    .account-icon {
+        display: none;
+    }
+
+    .account-card {
+        flex-wrap: wrap;
+    }
+
+    .account-info {
+        flex-basis: 50%;
+    }
+
+    .distribution-card {
+        padding: 16px;
+    }
+
+    .legend-info span {
+        font-size: 12px;
+    }
+}

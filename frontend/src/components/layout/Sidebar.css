@@ -4,15 +4,18 @@
     height: 100vh;
     background-color: #111827;
     color: #ffffff;
-
     display: flex;
     flex-direction: column;
-
     padding: 24px 16px;
     box-sizing: border-box;
+    position: sticky;
+    top: 0;
 }
 
 .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 0 12px;
     margin-bottom: 40px;
 }
@@ -21,6 +24,17 @@
     font-size: 20px;
     font-weight: 600;
     margin: 0;
+}
+
+.sidebar-close {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    background: none;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
 }
 
 .sidebar-nav {
@@ -39,23 +53,17 @@
     display: flex;
     align-items: center;
     gap: 12px;
-
     width: 100%;
     padding: 12px;
-
     color: #9ca3af;
     text-decoration: none;
-
     font-size: 15px;
     font-weight: 500;
-
     background: none;
     border: none;
     border-radius: 8px;
-
     cursor: pointer;
     box-sizing: border-box;
-
     transition: background-color 0.2s, color 0.2s;
 }
 
@@ -65,7 +73,7 @@
 }
 
 .sidebar-link.active {
-    background-color: #2563eb;
+    background-color: var(--primary-color);
     color: #ffffff;
 }
 
@@ -73,7 +81,6 @@
     margin-top: auto;
     padding-top: 16px;
     border-top: 1px solid #374151;
-
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -82,4 +89,63 @@
 .logout-button:hover {
     background-color: #7f1d1d;
     color: #ffffff;
+}
+
+/* Mobile toggle button */
+.sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1002;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    background-color: #111827;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* Overlay */
+.sidebar-overlay {
+    display: none;
+}
+
+/* Mobile layout */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1001;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        height: 100dvh;
+        overflow-y: auto;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-toggle {
+        display: flex;
+    }
+
+    .sidebar-close {
+        display: flex;
+    }
+
+    .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background-color: rgba(0, 0, 0, 0.5);
+        border: none;
+        cursor: pointer;
+    }
 }

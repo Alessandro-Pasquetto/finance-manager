@@ -11,8 +11,8 @@
     width: 100%;
     max-width: 420px;
     padding: 40px;
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
 }
@@ -27,7 +27,7 @@
 
 .login-container > p:not(.form-error) {
     margin-bottom: 32px;
-    color: #6b7280;
+    color: var(--text-secondary);
     font-size: 14px;
     text-align: center;
 }
@@ -68,8 +68,8 @@
     border: 1px solid #d1d5db;
     border-radius: 8px;
     outline: none;
-    color: #111827;
-    background-color: #ffffff;
+    color: var(--text-primary);
+    background-color: var(--card-background);
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .login-container input:focus {
-    border-color: #2563eb;
+    border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
@@ -88,7 +88,7 @@
     border: none;
     border-radius: 8px;
     color: #ffffff;
-    background-color: #2563eb;
+    background-color: var(--primary-color);
     font-size: 15px;
     font-weight: 600;
     transition: background-color 0.2s;
@@ -100,13 +100,13 @@
 
 .auth-link {
     margin-top: 24px;
-    color: #6b7280;
+    color: var(--text-secondary);
     font-size: 14px;
     text-align: center;
 }
 
 .auth-link a {
-    color: #2563eb;
+    color: var(--primary-color);
     font-weight: 600;
     text-decoration: none;
 }

@@ -10,6 +10,9 @@ import Login from './pages/login/Login';
 import Register from './pages/register/Register';
 import MainLayout from './components/layout/MainLayout';
 import Dashboard from './pages/dashboard/Dashboard';
+import Accounts from './pages/accounts/Accounts';
+import AccountDetails from './pages/account-details/AccountDetails';
+import Transactions from './pages/transactions/Transactions';
 
 function App() {
     return (
@@ -26,6 +29,9 @@ function App() {
                     <Route element={<ProtectedRoute />}>
                         <Route element={<MainLayout />}>
                             <Route path="/dashboard" element={<Dashboard />} />
+                            <Route path="/accounts" element={<Accounts />} />
+                            <Route path="/accounts/:id" element={<AccountDetails />} />
+                            <Route path="/transactions" element={<Transactions />} />
                             <Route path="*" element={<NotFound />} />
                         </Route>
                     </Route>

@@ -7,5 +7,11 @@
     flex: 1;
     min-width: 0;
     padding: 32px;
-    background-color: #f9fafb;
+    background-color: var(--page-background);
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        padding: 80px 20px 24px;
+    }
 }

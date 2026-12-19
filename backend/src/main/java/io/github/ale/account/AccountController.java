@@ -1,7 +1,12 @@
 package io.github.ale.account;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import io.github.ale.account.dto.AccountResponse;
+import io.github.ale.account.dto.CreateAccountRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/accounts")
@@ -11,5 +16,18 @@ public class AccountController {
 
     public AccountController(AccountService accountService) {
         this.accountService = accountService;
+    }
+
+    @GetMapping
+    public List<AccountResponse> getAccounts() {
+        return accountService.getAccounts();
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public AccountResponse createAccount(
+            @Valid @RequestBody CreateAccountRequest request
+    ) {
+        return accountService.createAccount(request);
     }
 }

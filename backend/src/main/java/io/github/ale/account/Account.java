@@ -44,11 +44,12 @@ public class Account {
     protected Account() {
     }
 
-    public Account(User user, String name, String bank, String iban) {
+    public Account(User user, String name, String bank, String iban, BigDecimal initialBalance) {
         this.user = user;
         this.name = name;
         this.bank = bank;
         this.iban = iban;
+        this.balance = initialBalance;
     }
 
     @PrePersist
