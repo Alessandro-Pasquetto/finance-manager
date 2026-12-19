@@ -9,7 +9,7 @@ function GuestRoute() {
     }
 
     return isAuthenticated
-        ? <Navigate to="/home" replace />
+        ? <Navigate to="/dashboard" replace />
         : <Outlet />;
 }
 

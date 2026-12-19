@@ -29,8 +29,7 @@ public class UserService {
 
         User user = new User(
                 request.username(),
-                passwordEncoder.encode(request.password()),
-                LocalDateTime.now()
+                passwordEncoder.encode(request.password())
         );
 
         user = userRepository.save(user);

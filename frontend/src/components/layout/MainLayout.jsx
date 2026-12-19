@@ -1,29 +1,31 @@
+import { Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
-import './Home.css';
 
-function Home() {
+import Sidebar from './Sidebar';
+import './MainLayout.css';
+
+function MainLayout() {
     const { setIsAuthenticated } = useAuth();
 
     async function handleLogout() {
         try {
             await api.post('/auth/logout', {});
-
             setIsAuthenticated(false);
-
         } catch (error) {
             console.error('Logout failed:', error);
         }
     }
 
     return (
-        <main className="home-page">
-            <h1>Home Page</h1>
-            <button onClick={handleLogout}>
-                Logout
-            </button>
-        </main>
+        <div className="main-layout">
+            <Sidebar onLogout={handleLogout} />
+
+            <main className="main-content">
+                <Outlet />
+            </main>
+        </div>
     );
 }
 
-export default Home;
+export default MainLayout;

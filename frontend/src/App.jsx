@@ -1,15 +1,15 @@
-import { useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
 import { AuthProvider } from "./context/AuthContext.jsx";
-import Login from './pages/login/Login';
-import Register from './pages/register/Register';
-import Home from './pages/home/Home';
 import GuestRoute from './routes/GuestRoute';
 import ProtectedRoute from './routes/ProtectedRoute';
+import NotFound from './pages/not-found/NotFound';
+import Login from './pages/login/Login';
+import Register from './pages/register/Register';
+import MainLayout from './components/layout/MainLayout';
+import Dashboard from './pages/dashboard/Dashboard';
 
 function App() {
     return (
@@ -24,7 +24,10 @@ function App() {
                     </Route>
 
                     <Route element={<ProtectedRoute />}>
-                        <Route path="/home" element={<Home />} />
+                        <Route element={<MainLayout />}>
+                            <Route path="/dashboard" element={<Dashboard />} />
+                            <Route path="*" element={<NotFound />} />
+                        </Route>
                     </Route>
                 </Routes>
             </BrowserRouter>

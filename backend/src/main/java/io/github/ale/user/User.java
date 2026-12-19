@@ -21,13 +21,16 @@ public class User {
     private LocalDateTime createdAt;
 
     protected User() {
-
     }
 
-    public User(String username, String passwordHash, LocalDateTime createdAt) {
+    public User(String username, String passwordHash) {
         this.username = username;
         this.passwordHash = passwordHash;
-        this.createdAt = createdAt;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
     }
 
     public Long getId() {
