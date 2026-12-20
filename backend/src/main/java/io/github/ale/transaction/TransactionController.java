@@ -46,4 +46,12 @@ public class TransactionController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @DeleteMapping("/transactions/{transactionId}")
+    public ResponseEntity<Void> deleteTransaction(
+            @PathVariable Long transactionId
+    ) {
+        transactionService.deleteTransaction(transactionId);
+        return ResponseEntity.noContent().build();
+    }
 }

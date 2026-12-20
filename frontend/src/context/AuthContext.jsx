@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { api } from '../services/api';
+import { api, setOnUnauthorized } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -20,6 +20,14 @@ export function AuthProvider({ children }) {
 
     useEffect(() => {
         refreshAuth();
+
+        setOnUnauthorized(() => {
+            refreshAuth();
+        });
+
+        return () => {
+            setOnUnauthorized(null);
+        };
     }, []);
 
     return (

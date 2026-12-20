@@ -21,8 +21,6 @@ function Login() {
                 password
             });
 
-            await api.get('/auth/csrf');
-
             await refreshAuth();
 
         } catch (error) {

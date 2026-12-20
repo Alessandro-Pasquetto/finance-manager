@@ -83,6 +83,28 @@ public class TransactionService {
         return toResponse(savedTransaction);
     }
 
+    @Transactional
+    public void deleteTransaction(Long transactionId) {
+        User user = authenticatedUserService.getAuthenticatedUser();
+
+        Transaction transaction = transactionRepository
+                .findByIdAndAccount_User_Id(transactionId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Transaction not found"
+                ));
+
+        Account account = transaction.getAccount();
+
+        if (transaction.getType() == TransactionType.INCOME) {
+            account.decreaseBalance(transaction.getAmount());
+        } else {
+            account.increaseBalance(transaction.getAmount());
+        }
+
+        transactionRepository.delete(transaction);
+    }
+
     private Account getAccount(Long accountId, Long userId) {
         return accountRepository.findByIdAndUser_Id(accountId, userId)
                 .orElseThrow(() -> new ResponseStatusException(

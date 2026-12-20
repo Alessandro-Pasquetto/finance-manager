@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { accountService } from '../../services/accountService';
 import { transactionService } from '../../services/transactionService';
 import AddTransaction from './AddTransaction';
@@ -53,6 +54,8 @@ function Transactions() {
     const [account, setAccount] = useState('ALL');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [actionError, setActionError] = useState('');
+    const [deletingTransactionId, setDeletingTransactionId] = useState(null);
     const [showAddTransaction, setShowAddTransaction] = useState(false);
 
     useEffect(() => {
@@ -79,6 +82,31 @@ function Transactions() {
         const updatedTransactions = await transactionService.getTransactions();
         setTransactions(updatedTransactions);
         setShowAddTransaction(false);
+    }
+
+    async function handleDeleteTransaction(transactionId) {
+        const confirmed = window.confirm(
+            'Are you sure you want to delete this transaction?'
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            setActionError('');
+            setDeletingTransactionId(transactionId);
+
+            await transactionService.deleteTransaction(transactionId);
+
+            setTransactions(previous =>
+                previous.filter(transaction => transaction.id !== transactionId)
+            );
+        } catch (error) {
+            setActionError(error.message || 'Unable to delete transaction.');
+        } finally {
+            setDeletingTransactionId(null);
+        }
     }
 
     const dateCutoff = getDateCutoff(dateRange);
@@ -201,6 +229,10 @@ function Transactions() {
                     </select>
                 </div>
 
+                {actionError && (
+                    <p className="transaction-action-error">{actionError}</p>
+                )}
+
                 <div className="transactions-table-wrapper">
                     <table className="transactions-table">
                         <thead>
@@ -210,6 +242,7 @@ function Transactions() {
                             <th>Category</th>
                             <th>Account</th>
                             <th>Date</th>
+                            <th></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -218,6 +251,9 @@ function Transactions() {
                                 const accountName = accounts.find(
                                     item => item.id === transaction.accountId
                                 )?.name ?? 'Unknown Account';
+
+                                const isDeleting =
+                                    deletingTransactionId === transaction.id;
 
                                 return (
                                     <tr key={transaction.id}>
@@ -231,12 +267,24 @@ function Transactions() {
                                         <td>{transaction.category}</td>
                                         <td>{accountName}</td>
                                         <td>{formatDate(transaction.date)}</td>
+                                        <td className="transaction-actions">
+                                            <button
+                                                type="button"
+                                                className="delete-transaction-button"
+                                                onClick={() => handleDeleteTransaction(transaction.id)}
+                                                disabled={deletingTransactionId !== null}
+                                                title={isDeleting ? 'Deleting...' : 'Delete transaction'}
+                                                aria-label={isDeleting ? 'Deleting transaction' : 'Delete transaction'}
+                                            >
+                                                <Trash2 size={17} />
+                                            </button>
+                                        </td>
                                     </tr>
                                 );
                             })
                         ) : (
                             <tr>
-                                <td colSpan="5">
+                                <td colSpan="6">
                                     <p className="no-transactions">
                                         No transactions found.
                                     </p>

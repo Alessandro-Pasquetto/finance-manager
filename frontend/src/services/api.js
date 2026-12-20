@@ -1,5 +1,11 @@
 const API_URL = 'http://localhost:8080/api';
 
+let onUnauthorized = null;
+
+export function setOnUnauthorized(callback) {
+    onUnauthorized = callback;
+}
+
 function getCookie(name) {
     const row = document.cookie
         .split('; ')
@@ -38,6 +44,10 @@ async function request(endpoint, options = {}) {
         body: options.body,
         credentials: 'include'
     });
+
+    if (response.status === 401 && endpoint !== '/auth/me') {
+        onUnauthorized?.();
+    }
 
     if (response.status === 204) {
         return null;

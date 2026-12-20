@@ -120,7 +120,7 @@ function AccountDetails() {
                 <div className="account-section-header">
                     <div>
                         <h2>Transactions</h2>
-                        <p>Latest movements on this account.</p>
+                        <p>All transactions for this account.</p>
                     </div>
                 </div>
 

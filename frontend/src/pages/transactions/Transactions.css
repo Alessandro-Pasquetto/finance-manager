@@ -141,7 +141,8 @@
 
 .transactions-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     text-align: left;
 }
 
@@ -152,14 +153,22 @@
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
+    vertical-align: middle;
 }
 
 .transactions-table td {
+    height: 65px;
+    box-sizing: border-box;
     padding: 17px 20px;
     border-top: 1px solid var(--background-secondary);
     color: #4b5563;
     font-size: 13px;
     white-space: nowrap;
+    vertical-align: middle;
+}
+
+.transactions-table tbody tr {
+    height: 65px;
 }
 
 .transactions-table th:first-child,
@@ -170,6 +179,8 @@
 .transaction-description {
     font-weight: 600;
     color: var(--text-primary) !important;
+    line-height: normal;
+    white-space: nowrap;
 }
 
 .transactions-table .transaction-amount {
@@ -190,6 +201,49 @@
     font-size: 14px;
     text-align: center;
     margin: 0;
+}
+
+/* Transaction Actions */
+.transaction-actions {
+    width: 48px;
+    text-align: center;
+}
+
+.delete-transaction-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background-color: transparent;
+    color: var(--text-secondary);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.delete-transaction-button:hover {
+    background-color: #fee2e2;
+    color: var(--danger-color);
+}
+
+.delete-transaction-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.delete-transaction-button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+/* Action Error */
+.transaction-action-error {
+    margin: 0;
+    color: var(--danger-color);
+    font-size: 13px;
 }
 
 /* Responsive */
