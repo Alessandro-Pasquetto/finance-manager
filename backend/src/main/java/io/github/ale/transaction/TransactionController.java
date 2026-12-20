@@ -41,8 +41,7 @@ public class TransactionController {
             @PathVariable Long accountId,
             @Valid @RequestBody TransactionRequest request
     ) {
-        TransactionResponse response =
-                transactionService.createTransaction(accountId, request);
+        TransactionResponse response = transactionService.createTransaction(accountId, request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -52,6 +51,7 @@ public class TransactionController {
             @PathVariable Long transactionId
     ) {
         transactionService.deleteTransaction(transactionId);
+
         return ResponseEntity.noContent().build();
     }
 }

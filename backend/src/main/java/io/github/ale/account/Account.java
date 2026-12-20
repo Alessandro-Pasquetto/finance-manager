@@ -1,5 +1,6 @@
 package io.github.ale.account;
 
+import io.github.ale.exception.account.InsufficientFundsException;
 import io.github.ale.user.User;
 import jakarta.persistence.*;
 
@@ -102,6 +103,9 @@ public class Account {
     }
 
     public void decreaseBalance(BigDecimal amount) {
+        if (this.balance.compareTo(amount) < 0) {
+            throw new InsufficientFundsException();
+        }
         this.balance = this.balance.subtract(amount);
     }
 }

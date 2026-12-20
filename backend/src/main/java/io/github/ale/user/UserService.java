@@ -22,7 +22,6 @@ public class UserService {
     }
 
     public UserResponse register(RegisterRequest request) {
-
         if (userRepository.findByUsername(request.username()).isPresent()) {
             throw new UsernameAlreadyExistsException();
         }
