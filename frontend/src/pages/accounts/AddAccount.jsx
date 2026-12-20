@@ -7,7 +7,7 @@ function AddAccount({ onClose, onSave }) {
         name: '',
         bank: '',
         iban: '',
-        balance: ''
+        initialBalance: ''
     });
 
     function handleChange(event) {
@@ -23,7 +23,7 @@ function AddAccount({ onClose, onSave }) {
 
         onSave({
             ...formData,
-            balance: Number(formData.balance)
+            initialBalance: Number(formData.initialBalance)
         });
     }
 
@@ -86,15 +86,15 @@ function AddAccount({ onClose, onSave }) {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="account-balance">Initial Balance (€)</label>
+                            <label htmlFor="account-initial-balance">Initial Balance (€)</label>
                             <input
-                                id="account-balance"
+                                id="account-initial-balance"
                                 type="number"
-                                name="balance"
+                                name="initialBalance"
                                 placeholder="0.00"
                                 min="0"
                                 step="0.01"
-                                value={formData.balance}
+                                value={formData.initialBalance}
                                 onChange={handleChange}
                                 required
                             />

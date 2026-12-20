@@ -23,6 +23,11 @@ public class AccountController {
         return accountService.getAccounts();
     }
 
+    @GetMapping("/{accountId}")
+    public AccountResponse getAccount(@PathVariable Long accountId) {
+        return accountService.getAccount(accountId);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AccountResponse createAccount(

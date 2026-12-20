@@ -56,12 +56,7 @@ function Accounts() {
         try {
             setError('');
 
-            const { balance, ...accountData } = newAccount;
-
-            const createdAccount = await accountService.createAccount({
-                ...accountData,
-                initialBalance: balance
-            });
+            const createdAccount = await accountService.createAccount(newAccount);
 
             setAccounts(prev => [...prev, createdAccount]);
             setShowAddAccount(false);

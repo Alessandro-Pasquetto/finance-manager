@@ -1,62 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { accountService } from '../../services/accountService';
+import { transactionService } from '../../services/transactionService';
+import AddTransaction from './AddTransaction';
 import './Transactions.css';
-
-const transactions = [
-    {
-        id: 1,
-        description: 'Salary',
-        category: 'Salary',
-        account: 'Main Account',
-        date: '2026-12-18',
-        amount: 2000,
-        type: 'INCOME'
-    },
-    {
-        id: 2,
-        description: 'Grocery Shopping',
-        category: 'Food & Groceries',
-        account: 'Main Account',
-        date: '2026-12-17',
-        amount: -85.50,
-        type: 'EXPENSE'
-    },
-    {
-        id: 3,
-        description: 'Netflix',
-        category: 'Subscriptions',
-        account: 'Main Account',
-        date: '2026-12-15',
-        amount: -15.99,
-        type: 'EXPENSE'
-    },
-    {
-        id: 4,
-        description: 'Freelance Work',
-        category: 'Other Income',
-        account: 'Savings Account',
-        date: '2026-12-12',
-        amount: 450,
-        type: 'INCOME'
-    },
-    {
-        id: 5,
-        description: 'Restaurant',
-        category: 'Food & Groceries',
-        account: 'Main Account',
-        date: '2026-12-10',
-        amount: -42,
-        type: 'EXPENSE'
-    },
-    {
-        id: 6,
-        description: 'Electricity Bill',
-        category: 'Utilities',
-        account: 'Secondary Account',
-        date: '2026-12-08',
-        amount: -95.50,
-        type: 'EXPENSE'
-    }
-];
 
 const currencyFormatter = new Intl.NumberFormat('en-IE', {
     style: 'currency',
@@ -73,6 +19,7 @@ function formatDate(date) {
 
 function getDateCutoff(filter) {
     const date = new Date();
+    date.setHours(0, 0, 0, 0);
 
     switch (filter) {
         case 'LAST_DAY':
@@ -98,38 +45,83 @@ function getDateCutoff(filter) {
 }
 
 function Transactions() {
+    const [transactions, setTransactions] = useState([]);
+    const [accounts, setAccounts] = useState([]);
     const [search, setSearch] = useState('');
     const [dateRange, setDateRange] = useState('ALL');
     const [type, setType] = useState('ALL');
     const [account, setAccount] = useState('ALL');
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [showAddTransaction, setShowAddTransaction] = useState(false);
+
+    useEffect(() => {
+        async function fetchData() {
+            try {
+                const [transactionsData, accountsData] = await Promise.all([
+                    transactionService.getTransactions(),
+                    accountService.getAccounts()
+                ]);
+
+                setTransactions(transactionsData);
+                setAccounts(accountsData);
+            } catch (error) {
+                setError(error.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchData();
+    }, []);
+
+    async function refreshTransactions() {
+        const updatedTransactions = await transactionService.getTransactions();
+        setTransactions(updatedTransactions);
+        setShowAddTransaction(false);
+    }
 
     const dateCutoff = getDateCutoff(dateRange);
 
     const filteredTransactions = transactions.filter(transaction => {
+        const accountName = accounts.find(
+            item => item.id === transaction.accountId
+        )?.name ?? '';
+
         const matchesSearch =
             transaction.description.toLowerCase().includes(search.toLowerCase()) ||
             transaction.category.toLowerCase().includes(search.toLowerCase()) ||
-            transaction.account.toLowerCase().includes(search.toLowerCase());
+            accountName.toLowerCase().includes(search.toLowerCase());
 
-        const matchesDate = !dateCutoff ||
-            new Date(`${transaction.date}T00:00:00`) >= dateCutoff;
+        const transactionDate = new Date(`${transaction.date}T00:00:00`);
+
+        const matchesDate =
+            !dateCutoff || transactionDate >= dateCutoff;
 
         const matchesType =
             type === 'ALL' || transaction.type === type;
 
         const matchesAccount =
-            account === 'ALL' || transaction.account === account;
+            account === 'ALL' || String(transaction.accountId) === account;
 
         return matchesSearch && matchesDate && matchesType && matchesAccount;
     });
 
     const income = filteredTransactions
         .filter(transaction => transaction.type === 'INCOME')
-        .reduce((total, transaction) => total + transaction.amount, 0);
+        .reduce((total, transaction) => total + Number(transaction.amount), 0);
 
     const expenses = filteredTransactions
         .filter(transaction => transaction.type === 'EXPENSE')
-        .reduce((total, transaction) => total + Math.abs(transaction.amount), 0);
+        .reduce((total, transaction) => total + Number(transaction.amount), 0);
+
+    if (loading) {
+        return <div className="transactions-page">Loading transactions...</div>;
+    }
+
+    if (error) {
+        return <div className="transactions-page">{error}</div>;
+    }
 
     return (
         <div className="transactions-page">
@@ -138,7 +130,10 @@ function Transactions() {
                     <h1>Transactions</h1>
                     <p>Manage and track your income and expenses.</p>
                 </div>
-                <button className="add-transaction-button">
+                <button
+                    className="add-transaction-button"
+                    onClick={() => setShowAddTransaction(true)}
+                >
                     <span>+</span>
                     Add Transaction
                 </button>
@@ -147,11 +142,15 @@ function Transactions() {
             <div className="transactions-summary">
                 <div className="summary-card">
                     <span>Total Income</span>
-                    <h2 className="income-amount">{formatCurrency(income)}</h2>
+                    <h2 className="income-amount">
+                        {formatCurrency(income)}
+                    </h2>
                 </div>
                 <div className="summary-card">
                     <span>Total Expenses</span>
-                    <h2 className="expense-amount">{formatCurrency(expenses)}</h2>
+                    <h2 className="expense-amount">
+                        {formatCurrency(expenses)}
+                    </h2>
                 </div>
             </div>
 
@@ -194,9 +193,11 @@ function Transactions() {
                         onChange={event => setAccount(event.target.value)}
                     >
                         <option value="ALL">All Accounts</option>
-                        <option value="Main Account">Main Account</option>
-                        <option value="Savings Account">Savings Account</option>
-                        <option value="Secondary Account">Secondary Account</option>
+                        {accounts.map(item => (
+                            <option key={item.id} value={String(item.id)}>
+                                {item.name}
+                            </option>
+                        ))}
                     </select>
                 </div>
 
@@ -213,20 +214,26 @@ function Transactions() {
                         </thead>
                         <tbody>
                         {filteredTransactions.length > 0 ? (
-                            filteredTransactions.map(transaction => (
-                                <tr key={transaction.id}>
-                                    <td className={`transaction-amount ${transaction.type.toLowerCase()}`}>
-                                        {transaction.type === 'INCOME' ? '+' : '-'}
-                                        {formatCurrency(Math.abs(transaction.amount))}
-                                    </td>
-                                    <td className="transaction-description">
-                                        {transaction.description}
-                                    </td>
-                                    <td>{transaction.category}</td>
-                                    <td>{transaction.account}</td>
-                                    <td>{formatDate(transaction.date)}</td>
-                                </tr>
-                            ))
+                            filteredTransactions.map(transaction => {
+                                const accountName = accounts.find(
+                                    item => item.id === transaction.accountId
+                                )?.name ?? 'Unknown Account';
+
+                                return (
+                                    <tr key={transaction.id}>
+                                        <td className={`transaction-amount ${transaction.type.toLowerCase()}`}>
+                                            {transaction.type === 'INCOME' ? '+' : '-'}
+                                            {formatCurrency(Number(transaction.amount))}
+                                        </td>
+                                        <td className="transaction-description">
+                                            {transaction.description}
+                                        </td>
+                                        <td>{transaction.category}</td>
+                                        <td>{accountName}</td>
+                                        <td>{formatDate(transaction.date)}</td>
+                                    </tr>
+                                );
+                            })
                         ) : (
                             <tr>
                                 <td colSpan="5">
@@ -240,6 +247,14 @@ function Transactions() {
                     </table>
                 </div>
             </section>
+
+            {showAddTransaction && (
+                <AddTransaction
+                    accounts={accounts}
+                    onClose={() => setShowAddTransaction(false)}
+                    onSuccess={refreshTransactions}
+                />
+            )}
         </div>
     );
 }
