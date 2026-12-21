@@ -79,4 +79,30 @@ public class TransferService {
                 TransactionResponse.from(transactionTo)
         );
     }
+
+    @Transactional
+    public void deleteTransfer(Long transactionId) {
+        var user = authenticatedUserService.getAuthenticatedUser();
+
+        Transfer transfer = transferRepository
+                .findByTransactionFrom_IdOrTransactionTo_Id(transactionId, transactionId)
+                .orElseThrow(() -> new IllegalArgumentException("Transfer not found"));
+
+        Transaction transactionFrom = transfer.getTransactionFrom();
+        Transaction transactionTo = transfer.getTransactionTo();
+
+        Account sourceAccount = accountRepository
+                .findByIdAndUser_Id(transactionFrom.getAccount().getId(), user.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Source account not found"));
+
+        Account beneficiaryAccount = accountRepository
+                .findByIdAndUser_Id(transactionTo.getAccount().getId(), user.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Beneficiary account not found"));
+
+        sourceAccount.increaseBalance(transactionFrom.getAmount());
+        beneficiaryAccount.decreaseBalance(transactionTo.getAmount());
+
+        transferRepository.delete(transfer);
+        transactionRepository.deleteAll(List.of(transactionFrom, transactionTo));
+    }
 }

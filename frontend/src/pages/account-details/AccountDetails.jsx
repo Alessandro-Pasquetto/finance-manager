@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { accountService } from '../../services/accountService';
@@ -35,11 +34,8 @@ function formatCurrency(value) {
 
 function formatDate(value) {
     if (!value) return '-';
-
     const date = new Date(value);
-
     if (Number.isNaN(date.getTime())) return '-';
-
     return dateFormatter.format(date);
 }
 
@@ -51,18 +47,31 @@ function unwrapResponse(response) {
     return response?.data ?? response;
 }
 
+function isPositiveTransaction(type) {
+    return ['INCOME', 'TRANSFER_IN', 'SELL'].includes(type);
+}
+
+function isNegativeTransaction(type) {
+    return ['EXPENSE', 'TRANSFER_OUT', 'BUY'].includes(type);
+}
+
+function getTransactionDirection(type) {
+    if (isPositiveTransaction(type)) return 'money-in';
+    if (isNegativeTransaction(type)) return 'money-out';
+    return '';
+}
+
 function getTransactionEffect(transaction) {
     const amount = Math.abs(Number(transaction.amount) || 0);
 
-    if (transaction.type === 'INCOME') return amount;
-    if (transaction.type === 'EXPENSE') return -amount;
+    if (isPositiveTransaction(transaction.type)) return amount;
+    if (isNegativeTransaction(transaction.type)) return -amount;
 
     return 0;
 }
 
 function getTransactionDate(transaction) {
     const date = new Date(transaction.date);
-
     return Number.isNaN(date.getTime()) ? null : date;
 }
 
@@ -246,7 +255,7 @@ function AccountDetails() {
 
                 const [accountResponse, transactionsResponse] = await Promise.all([
                     accountService.getAccount(id),
-                    transactionService.getTransactions(id)
+                    transactionService.getAccountTransactions(id)
                 ]);
 
                 if (ignore) return;
@@ -282,30 +291,28 @@ function AccountDetails() {
     }, [id]);
 
     const statistics = useMemo(() => {
-        const income = transactions
-            .filter(transaction => transaction.type === 'INCOME')
+        const moneyIn = transactions
+            .filter(transaction => isPositiveTransaction(transaction.type))
             .reduce((total, transaction) => total + Number(transaction.amount || 0), 0);
 
-        const expenses = transactions
-            .filter(transaction => transaction.type === 'EXPENSE')
+        const moneyOut = transactions
+            .filter(transaction => isNegativeTransaction(transaction.type))
             .reduce((total, transaction) => total + Number(transaction.amount || 0), 0);
 
         return {
-            income,
-            expenses,
+            moneyIn,
+            moneyOut,
             transactionCount: transactions.length
         };
     }, [transactions]);
 
     const chartData = useMemo(() => {
         if (!account) return [];
-
         return buildBalanceHistory(account, transactions, period);
     }, [account, transactions, period]);
 
     const chart = useMemo(() => {
         if (chartData.length === 0) return null;
-
         return buildChart(chartData);
     }, [chartData]);
 
@@ -336,7 +343,6 @@ function AccountDetails() {
                     <Link to="/accounts" className="back-link">
                         <span>←</span> Back to accounts
                     </Link>
-
                     <h1>{account.name}</h1>
                     <p className="account-subtitle">
                         {account.bank || 'Bank account'}
@@ -348,11 +354,9 @@ function AccountDetails() {
                 <div className="balance-card-label">
                     Current Balance
                 </div>
-
                 <div className="account-current-balance">
                     {formatCurrency(account.balance)}
                 </div>
-
                 <div className="balance-card-footer">
                     <span>{account.bank || 'Bank not specified'}</span>
                     {account.iban && (
@@ -367,7 +371,6 @@ function AccountDetails() {
                         <h2>Balance History</h2>
                         <p>How your account balance has changed over time</p>
                     </div>
-
                     <div className="account-periods">
                         {periods.map(item => (
                             <button
@@ -379,17 +382,6 @@ function AccountDetails() {
                                 {item.label}
                             </button>
                         ))}
-                    </div>
-                </div>
-
-                <div className="account-chart-summary">
-                    <div>
-                        <span className="chart-summary-label">
-                            Current balance
-                        </span>
-                        <strong>
-                            {formatCurrency(account.balance)}
-                        </strong>
                     </div>
                 </div>
 
@@ -441,7 +433,6 @@ function AccountDetails() {
                                 d={chart.areaPath}
                                 className="chart-area"
                             />
-
                             <path
                                 d={chart.linePath}
                                 className="chart-line"
@@ -472,19 +463,17 @@ function AccountDetails() {
 
             <section className="account-stats">
                 <div className="account-stat-card">
-                    <div className="stat-label">Total Income</div>
-                    <div className="stat-value income">
-                        +{formatCurrency(statistics.income)}
+                    <div className="stat-label">Money In</div>
+                    <div className="stat-value money-in">
+                        +{formatCurrency(statistics.moneyIn)}
                     </div>
                 </div>
-
                 <div className="account-stat-card">
-                    <div className="stat-label">Total Expenses</div>
-                    <div className="stat-value expense">
-                        -{formatCurrency(statistics.expenses)}
+                    <div className="stat-label">Money Out</div>
+                    <div className="stat-value money-out">
+                        -{formatCurrency(statistics.moneyOut)}
                     </div>
                 </div>
-
                 <div className="account-stat-card">
                     <div className="stat-label">Transactions</div>
                     <div className="stat-value">
@@ -499,7 +488,6 @@ function AccountDetails() {
                         <h2>Recent Transactions</h2>
                         <p>Transactions associated with this account</p>
                     </div>
-
                     <Link to="/transactions" className="view-all-link">
                         View all
                     </Link>
@@ -512,9 +500,11 @@ function AccountDetails() {
                 ) : (
                     <div className="account-transactions-list">
                         {[...transactions]
-                            .sort((a, b) =>
-                                new Date(b.date) - new Date(a.date)
-                            )
+                            .sort((a, b) => {
+                                const dateComparison = b.date.localeCompare(a.date);
+                                if (dateComparison !== 0) return dateComparison;
+                                return (b.createdAt || '').localeCompare(a.createdAt || '');
+                            })
                             .slice(0, 10)
                             .map(transaction => (
                                 <div
@@ -522,10 +512,9 @@ function AccountDetails() {
                                     key={transaction.id}
                                 >
                                     <div className="transaction-main">
-                                        <div className={`transaction-icon ${transaction.type?.toLowerCase()}`}>
-                                            {transaction.type === 'INCOME' ? '+' : '−'}
+                                        <div className={`transaction-icon ${transaction.type?.toLowerCase()} ${getTransactionDirection(transaction.type)}`}>
+                                            {isPositiveTransaction(transaction.type) ? '+' : '−'}
                                         </div>
-
                                         <div className="transaction-description">
                                             <strong>
                                                 {transaction.description || transaction.category || 'Transaction'}
@@ -535,9 +524,8 @@ function AccountDetails() {
                                             </span>
                                         </div>
                                     </div>
-
-                                    <div className={`transaction-amount ${transaction.type?.toLowerCase()}`}>
-                                        {transaction.type === 'INCOME' ? '+' : '-'}
+                                    <div className={`transaction-amount ${transaction.type?.toLowerCase()} ${getTransactionDirection(transaction.type)}`}>
+                                        {isPositiveTransaction(transaction.type) ? '+' : '-'}
                                         {formatCurrency(transaction.amount)}
                                     </div>
                                 </div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { accountService } from '../../services/accountService';
 import { transactionService } from '../../services/transactionService';
+import { transferService } from '../../services/transferService';
 import AddTransaction from './AddTransaction';
 import './Transactions.css';
 
@@ -133,9 +134,13 @@ function Transactions() {
         }
     }
 
-    async function handleDeleteTransaction(transactionId) {
+    async function handleDeleteTransaction(transaction) {
+        const isTransfer = ['TRANSFER_IN', 'TRANSFER_OUT'].includes(transaction.type);
+
         const confirmed = window.confirm(
-            'Are you sure you want to delete this transaction?'
+            isTransfer
+                ? 'Are you sure you want to delete this transfer?'
+                : 'Are you sure you want to delete this transaction?'
         );
 
         if (!confirmed) {
@@ -144,13 +149,21 @@ function Transactions() {
 
         try {
             setActionError('');
-            setDeletingTransactionId(transactionId);
+            setDeletingTransactionId(transaction.id);
 
-            await transactionService.deleteTransaction(transactionId);
+            if (isTransfer) {
+                await transferService.deleteTransfer(transaction.id);
+            } else {
+                await transactionService.deleteTransaction(transaction.id);
+            }
 
-            setTransactions(previous =>
-                previous.filter(transaction => transaction.id !== transactionId)
-            );
+            const [updatedTransactions, updatedAccounts] = await Promise.all([
+                transactionService.getTransactions(),
+                accountService.getAccounts()
+            ]);
+
+            setTransactions(updatedTransactions);
+            setAccounts(updatedAccounts);
         } catch (error) {
             setActionError(error.message || 'Unable to delete transaction.');
         } finally {
@@ -367,7 +380,7 @@ function Transactions() {
                                             <button
                                                 type="button"
                                                 className="delete-transaction-button"
-                                                onClick={() => handleDeleteTransaction(transaction.id)}
+                                                onClick={() => handleDeleteTransaction(transaction)}
                                                 disabled={deletingTransactionId !== null}
                                                 title={isDeleting ? 'Deleting...' : 'Delete transaction'}
                                                 aria-label={isDeleting ? 'Deleting transaction' : 'Delete transaction'}

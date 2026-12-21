@@ -8,15 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(
-        name = "accounts",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "uk_accounts_user_iban",
-                        columnNames = {"user_id", "iban"}
-                )
-        }
-)
+@Table(name = "accounts")
 public class Account {
 
     @Id
@@ -33,7 +25,7 @@ public class Account {
     @Column(length = 100)
     private String bank;
 
-    @Column(length = 34)
+    @Column(unique = true, length = 34)
     private String iban;
 
     @Column(nullable = false, precision = 19, scale = 2)

@@ -4,6 +4,7 @@ import io.github.ale.transaction.dto.TransactionResponse;
 import io.github.ale.transfer.dto.TransferRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,5 +22,11 @@ public class TransferController {
     @ResponseStatus(HttpStatus.CREATED)
     public List<TransactionResponse> createTransfer(@Valid @RequestBody TransferRequest request) {
         return transferService.createTransfer(request);
+    }
+
+    @DeleteMapping("/by-transaction/{transactionId}")
+    public ResponseEntity<Void> deleteTransfer(@PathVariable Long transactionId) {
+        transferService.deleteTransfer(transactionId);
+        return ResponseEntity.noContent().build();
     }
 }
