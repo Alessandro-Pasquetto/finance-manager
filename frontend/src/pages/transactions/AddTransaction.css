@@ -12,6 +12,8 @@
 .transaction-modal {
     width: 100%;
     max-width: 550px;
+    max-height: 90vh;
+    overflow-y: auto;
     background-color: #ffffff;
     border-radius: 12px;
     padding: 28px;
@@ -50,6 +52,11 @@
 
 .transaction-modal-close:hover {
     color: #111827;
+}
+
+.transaction-modal-close:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .transaction-form-row {

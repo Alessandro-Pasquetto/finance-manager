@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { accountService } from '../../services/accountService';
 import { transactionService } from '../../services/transactionService';
@@ -10,12 +11,35 @@ const currencyFormatter = new Intl.NumberFormat('en-IE', {
     currency: 'EUR'
 });
 
+const transactionTypes = [
+    { value: 'INCOME', label: 'Income', types: ['INCOME'] },
+    { value: 'EXPENSE', label: 'Expense', types: ['EXPENSE'] },
+    { value: 'TRANSFER', label: 'Transfer', types: ['TRANSFER_IN', 'TRANSFER_OUT'] },
+    { value: 'BUY', label: 'Buy', types: ['BUY'] },
+    { value: 'SELL', label: 'Sell', types: ['SELL'] }
+];
+
+const positiveTypes = ['INCOME', 'TRANSFER_IN', 'SELL'];
+
 function formatCurrency(amount) {
     return currencyFormatter.format(amount);
 }
 
 function formatDate(date) {
     return new Date(`${date}T00:00:00`).toLocaleDateString('en-GB');
+}
+
+function formatTransactionType(type) {
+    const labels = {
+        INCOME: 'Income',
+        EXPENSE: 'Expense',
+        TRANSFER_IN: 'Transfer In',
+        TRANSFER_OUT: 'Transfer Out',
+        BUY: 'Buy',
+        SELL: 'Sell'
+    };
+
+    return labels[type] ?? type;
 }
 
 function getDateCutoff(filter) {
@@ -50,7 +74,9 @@ function Transactions() {
     const [accounts, setAccounts] = useState([]);
     const [search, setSearch] = useState('');
     const [dateRange, setDateRange] = useState('ALL');
-    const [type, setType] = useState('ALL');
+    const [selectedTypes, setSelectedTypes] = useState(
+        transactionTypes.map(item => item.value)
+    );
     const [account, setAccount] = useState('ALL');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -78,10 +104,33 @@ function Transactions() {
         fetchData();
     }, []);
 
-    async function refreshTransactions() {
-        const updatedTransactions = await transactionService.getTransactions();
-        setTransactions(updatedTransactions);
+    async function handleCreateSuccess(createdTransactions) {
+        setActionError('');
+
+        const newTransactions = Array.isArray(createdTransactions)
+            ? createdTransactions
+            : [createdTransactions];
+
+        setTransactions(previous =>
+            [...previous, ...newTransactions].sort((a, b) => {
+                const dateComparison = b.date.localeCompare(a.date);
+
+                if (dateComparison !== 0) {
+                    return dateComparison;
+                }
+
+                return b.createdAt.localeCompare(a.createdAt);
+            })
+        );
+
         setShowAddTransaction(false);
+
+        try {
+            const updatedAccounts = await accountService.getAccounts();
+            setAccounts(updatedAccounts);
+        } catch {
+            setActionError('Transaction created, but unable to refresh account balances.');
+        }
     }
 
     async function handleDeleteTransaction(transactionId) {
@@ -109,6 +158,20 @@ function Transactions() {
         }
     }
 
+    function handleTypeChange(type) {
+        setSelectedTypes(previous =>
+            previous.includes(type)
+                ? previous.filter(item => item !== type)
+                : [...previous, type]
+        );
+    }
+
+    function handleAllTypesChange(checked) {
+        setSelectedTypes(
+            checked ? transactionTypes.map(item => item.value) : []
+        );
+    }
+
     const dateCutoff = getDateCutoff(dateRange);
 
     const filteredTransactions = transactions.filter(transaction => {
@@ -116,18 +179,21 @@ function Transactions() {
             item => item.id === transaction.accountId
         )?.name ?? '';
 
+        const searchTerm = search.toLowerCase();
+
         const matchesSearch =
-            transaction.description.toLowerCase().includes(search.toLowerCase()) ||
-            transaction.category.toLowerCase().includes(search.toLowerCase()) ||
-            accountName.toLowerCase().includes(search.toLowerCase());
+            transaction.description.toLowerCase().includes(searchTerm) ||
+            (transaction.category ?? '').toLowerCase().includes(searchTerm) ||
+            accountName.toLowerCase().includes(searchTerm);
 
         const transactionDate = new Date(`${transaction.date}T00:00:00`);
 
         const matchesDate =
             !dateCutoff || transactionDate >= dateCutoff;
 
-        const matchesType =
-            type === 'ALL' || transaction.type === type;
+        const matchesType = transactionTypes
+            .filter(item => selectedTypes.includes(item.value))
+            .some(item => item.types.includes(transaction.type));
 
         const matchesAccount =
             account === 'ALL' || String(transaction.accountId) === account;
@@ -135,12 +201,16 @@ function Transactions() {
         return matchesSearch && matchesDate && matchesType && matchesAccount;
     });
 
-    const income = filteredTransactions
-        .filter(transaction => transaction.type === 'INCOME')
+    const totalMoneyIn = filteredTransactions
+        .filter(transaction =>
+            ['INCOME', 'TRANSFER_IN', 'SELL'].includes(transaction.type)
+        )
         .reduce((total, transaction) => total + Number(transaction.amount), 0);
 
-    const expenses = filteredTransactions
-        .filter(transaction => transaction.type === 'EXPENSE')
+    const totalMoneyOut = filteredTransactions
+        .filter(transaction =>
+            ['EXPENSE', 'TRANSFER_OUT', 'BUY'].includes(transaction.type)
+        )
         .reduce((total, transaction) => total + Number(transaction.amount), 0);
 
     if (loading) {
@@ -156,7 +226,7 @@ function Transactions() {
             <div className="transactions-header">
                 <div>
                     <h1>Transactions</h1>
-                    <p>Manage and track your income and expenses.</p>
+                    <p>Manage and track your financial transactions.</p>
                 </div>
                 <button
                     className="add-transaction-button"
@@ -169,15 +239,15 @@ function Transactions() {
 
             <div className="transactions-summary">
                 <div className="summary-card">
-                    <span>Total Income</span>
+                    <span>Money In</span>
                     <h2 className="income-amount">
-                        {formatCurrency(income)}
+                        {formatCurrency(totalMoneyIn)}
                     </h2>
                 </div>
                 <div className="summary-card">
-                    <span>Total Expenses</span>
+                    <span>Money Out</span>
                     <h2 className="expense-amount">
-                        {formatCurrency(expenses)}
+                        {formatCurrency(totalMoneyOut)}
                     </h2>
                 </div>
             </div>
@@ -208,15 +278,6 @@ function Transactions() {
                     </select>
 
                     <select
-                        value={type}
-                        onChange={event => setType(event.target.value)}
-                    >
-                        <option value="ALL">All Types</option>
-                        <option value="INCOME">Income</option>
-                        <option value="EXPENSE">Expense</option>
-                    </select>
-
-                    <select
                         value={account}
                         onChange={event => setAccount(event.target.value)}
                     >
@@ -229,6 +290,28 @@ function Transactions() {
                     </select>
                 </div>
 
+                <div className="transaction-type-filters">
+                    <label>
+                        <input
+                            type="checkbox"
+                            checked={selectedTypes.length === transactionTypes.length}
+                            onChange={event => handleAllTypesChange(event.target.checked)}
+                        />
+                        <span>All</span>
+                    </label>
+
+                    {transactionTypes.map(item => (
+                        <label key={item.value}>
+                            <input
+                                type="checkbox"
+                                checked={selectedTypes.includes(item.value)}
+                                onChange={() => handleTypeChange(item.value)}
+                            />
+                            <span>{item.label}</span>
+                        </label>
+                    ))}
+                </div>
+
                 {actionError && (
                     <p className="transaction-action-error">{actionError}</p>
                 )}
@@ -239,6 +322,7 @@ function Transactions() {
                         <tr>
                             <th>Amount</th>
                             <th>Description</th>
+                            <th>Type</th>
                             <th>Category</th>
                             <th>Account</th>
                             <th>Date</th>
@@ -257,15 +341,27 @@ function Transactions() {
 
                                 return (
                                     <tr key={transaction.id}>
-                                        <td className={`transaction-amount ${transaction.type.toLowerCase()}`}>
-                                            {transaction.type === 'INCOME' ? '+' : '-'}
+                                        <td className={`transaction-amount ${positiveTypes.includes(transaction.type) ? 'positive' : 'negative'}`}>
+                                            {positiveTypes.includes(transaction.type) ? '+' : '-'}
                                             {formatCurrency(Number(transaction.amount))}
                                         </td>
                                         <td className="transaction-description">
                                             {transaction.description}
                                         </td>
+                                        <td>
+                                                <span className={`transaction-type ${transaction.type.toLowerCase()}`}>
+                                                    {formatTransactionType(transaction.type)}
+                                                </span>
+                                        </td>
                                         <td>{transaction.category}</td>
-                                        <td>{accountName}</td>
+                                        <td>
+                                            <Link
+                                                to={`/accounts/${transaction.accountId}`}
+                                                className="transaction-account-link"
+                                            >
+                                                {accountName}
+                                            </Link>
+                                        </td>
                                         <td>{formatDate(transaction.date)}</td>
                                         <td className="transaction-actions">
                                             <button
@@ -284,7 +380,7 @@ function Transactions() {
                             })
                         ) : (
                             <tr>
-                                <td colSpan="6">
+                                <td colSpan="7">
                                     <p className="no-transactions">
                                         No transactions found.
                                     </p>
@@ -300,7 +396,7 @@ function Transactions() {
                 <AddTransaction
                     accounts={accounts}
                     onClose={() => setShowAddTransaction(false)}
-                    onSuccess={refreshTransactions}
+                    onSuccess={handleCreateSuccess}
                 />
             )}
         </div>

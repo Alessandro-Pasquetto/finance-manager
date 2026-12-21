@@ -1,6 +1,5 @@
 package io.github.ale.transaction.dto;
 
-import io.github.ale.transaction.TransactionType;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -14,7 +13,7 @@ public record TransactionRequest(
         BigDecimal amount,
 
         @NotNull
-        TransactionType type,
+        TransactionRequestType type,
 
         @NotBlank
         @Size(max = 255)
@@ -26,6 +25,5 @@ public record TransactionRequest(
 
         @NotNull
         LocalDate date
-
 ) {
 }

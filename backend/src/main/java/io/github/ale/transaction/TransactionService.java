@@ -4,6 +4,7 @@ import io.github.ale.account.Account;
 import io.github.ale.account.AccountRepository;
 import io.github.ale.security.AuthenticatedUserService;
 import io.github.ale.transaction.dto.TransactionRequest;
+import io.github.ale.transaction.dto.TransactionRequestType;
 import io.github.ale.transaction.dto.TransactionResponse;
 import io.github.ale.user.User;
 import org.springframework.http.HttpStatus;
@@ -37,7 +38,7 @@ public class TransactionService {
         return transactionRepository
                 .findAllByAccount_User_IdOrderByDateDescCreatedAtDesc(user.getId())
                 .stream()
-                .map(this::toResponse)
+                .map(TransactionResponse::from)
                 .toList();
     }
 
@@ -50,7 +51,7 @@ public class TransactionService {
         return transactionRepository
                 .findAllByAccount_IdOrderByDateDescCreatedAtDesc(account.getId())
                 .stream()
-                .map(this::toResponse)
+                .map(TransactionResponse::from)
                 .toList();
     }
 
@@ -66,21 +67,20 @@ public class TransactionService {
         Transaction transaction = new Transaction(
                 account,
                 request.amount(),
-                request.type(),
+                TransactionType.valueOf(request.type().name()),
                 request.description(),
                 request.category(),
                 request.date()
         );
 
-        if (request.type() == TransactionType.INCOME) {
-            account.increaseBalance(request.amount());
-        } else {
-            account.decreaseBalance(request.amount());
+        switch (request.type()) {
+            case INCOME -> account.increaseBalance(request.amount());
+            case EXPENSE -> account.decreaseBalance(request.amount());
         }
 
         Transaction savedTransaction = transactionRepository.save(transaction);
 
-        return toResponse(savedTransaction);
+        return TransactionResponse.from(savedTransaction);
     }
 
     @Transactional
@@ -96,10 +96,10 @@ public class TransactionService {
 
         Account account = transaction.getAccount();
 
-        if (transaction.getType() == TransactionType.INCOME) {
-            account.decreaseBalance(transaction.getAmount());
-        } else {
-            account.increaseBalance(transaction.getAmount());
+        switch (transaction.getType()) {
+            case INCOME -> account.decreaseBalance(transaction.getAmount());
+            case EXPENSE -> account.increaseBalance(transaction.getAmount());
+            //todo transfer in/out
         }
 
         transactionRepository.delete(transaction);
@@ -111,18 +111,5 @@ public class TransactionService {
                         HttpStatus.NOT_FOUND,
                         "Account not found"
                 ));
-    }
-
-    private TransactionResponse toResponse(Transaction transaction) {
-        return new TransactionResponse(
-                transaction.getId(),
-                transaction.getAccount().getId(),
-                transaction.getAmount(),
-                transaction.getType(),
-                transaction.getDescription(),
-                transaction.getCategory(),
-                transaction.getDate(),
-                transaction.getCreatedAt()
-        );
     }
 }
