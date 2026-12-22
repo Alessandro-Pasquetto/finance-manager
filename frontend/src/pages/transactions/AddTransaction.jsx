@@ -8,7 +8,7 @@ const currencyFormatter = new Intl.NumberFormat('en-IE', {
     currency: 'EUR'
 });
 
-function AddTransaction({ accounts, onClose, onSuccess }) {
+function AddTransaction({ accounts, onCancel, onSuccess }) {
     const [formData, setFormData] = useState({
         accountId: '',
         beneficiaryAccountId: '',
@@ -101,21 +101,13 @@ function AddTransaction({ accounts, onClose, onSuccess }) {
     }
 
     return (
-        <div className="transaction-modal-overlay" onClick={onClose}>
+        <div className="transaction-modal-overlay">
             <div className="transaction-modal" onClick={event => event.stopPropagation()}>
                 <div className="transaction-modal-header">
                     <div>
                         <h2>Add Transaction</h2>
                         <p>Enter the details of your transaction.</p>
                     </div>
-                    <button
-                        type="button"
-                        className="transaction-modal-close"
-                        onClick={onClose}
-                        disabled={loading}
-                    >
-                        &times;
-                    </button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
@@ -236,7 +228,7 @@ function AddTransaction({ accounts, onClose, onSuccess }) {
                         <button
                             type="button"
                             className="transaction-cancel-button"
-                            onClick={onClose}
+                            onClick={onCancel}
                             disabled={loading}
                         >
                             Cancel

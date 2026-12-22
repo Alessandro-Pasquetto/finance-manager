@@ -2,6 +2,10 @@
     display: flex;
     flex-direction: column;
     gap: 28px;
+    width: 90%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 30px;
 }
 
 /* Header */
@@ -56,7 +60,7 @@
     gap: 16px;
 }
 
-.summary-card {
+.transactions-page .summary-card {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -66,12 +70,12 @@
     border-radius: 12px;
 }
 
-.summary-card span {
+.transactions-page .summary-card span {
     font-size: 14px;
     color: var(--text-secondary);
 }
 
-.summary-card h2 {
+.transactions-page .summary-card h2 {
     font-size: 24px;
     font-weight: 600;
     margin: 0;
@@ -202,7 +206,7 @@
     padding-left: 30px;
 }
 
-.transaction-description {
+.transactions-page .transaction-description {
     font-weight: 600;
     color: var(--text-primary) !important;
     line-height: normal;
@@ -213,11 +217,11 @@
     font-weight: 600;
 }
 
-.transaction-amount.positive {
+.transactions-page .transaction-amount.positive {
     color: var(--success-color);
 }
 
-.transaction-amount.negative {
+.transactions-page .transaction-amount.negative {
     color: var(--danger-color);
 }
 
@@ -315,6 +319,12 @@
 }
 
 /* Responsive */
+@media (max-width: 1100px) {
+    .transactions-page {
+        width: 100%;
+    }
+}
+
 @media (max-width: 900px) {
     .transactions-filters {
         flex-wrap: wrap;
@@ -335,6 +345,10 @@
 }
 
 @media (max-width: 470px) {
+    .transactions-page {
+        padding: 0 15px;
+    }
+
     .transactions-header {
         align-items: flex-start;
         flex-direction: column;
@@ -344,11 +358,11 @@
         grid-template-columns: 1fr;
     }
 
-    .summary-card {
+    .transactions-page .summary-card {
         padding: 16px;
     }
 
-    .summary-card h2 {
+    .transactions-page .summary-card h2 {
         font-size: 21px;
     }
 

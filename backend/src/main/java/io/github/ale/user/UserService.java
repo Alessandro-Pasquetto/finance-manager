@@ -6,8 +6,6 @@ import io.github.ale.user.dto.UserResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-
 @Service
 public class UserService {
 
@@ -16,7 +14,8 @@ public class UserService {
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder
+    ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -33,10 +32,6 @@ public class UserService {
 
         user = userRepository.save(user);
 
-        return new UserResponse(
-                user.getId(),
-                user.getUsername(),
-                user.getCreatedAt()
-        );
+        return UserResponse.from(user);
     }
 }

@@ -1,0 +1,11 @@
+:root {
+    --category-stock: #8b5cf6;
+    --category-etf: #3b82f6;
+    --category-bond: #14b8a6;
+    --category-mutual-fund: #f59e0b;
+    --category-crypto: #f97316;
+    --category-commodity: #eab308;
+    --category-real-estate: #ec4899;
+    --category-pension-fund: #06b6d4;
+    --category-other: #94a3b8;
+}

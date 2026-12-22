@@ -31,7 +31,7 @@ public class AccountService {
 
         return accountRepository.findAllByUser_Id(user.getId())
                 .stream()
-                .map(this::toResponse)
+                .map(AccountResponse::from)
                 .toList();
     }
 
@@ -45,7 +45,7 @@ public class AccountService {
                         "Account not found"
                 ));
 
-        return toResponse(account);
+        return AccountResponse.from(account);
     }
 
     @Transactional
@@ -62,16 +62,6 @@ public class AccountService {
 
         Account savedAccount = accountRepository.save(account);
 
-        return toResponse(savedAccount);
-    }
-
-    private AccountResponse toResponse(Account account) {
-        return new AccountResponse(
-                account.getId(),
-                account.getName(),
-                account.getBank(),
-                account.getIban(),
-                account.getBalance()
-        );
+        return AccountResponse.from(savedAccount);
     }
 }

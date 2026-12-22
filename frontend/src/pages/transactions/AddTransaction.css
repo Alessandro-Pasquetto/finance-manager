@@ -40,25 +40,6 @@
     margin: 0;
 }
 
-.transaction-modal-close {
-    border: none;
-    background: none;
-    color: #6b7280;
-    font-size: 28px;
-    line-height: 1;
-    cursor: pointer;
-    padding: 0;
-}
-
-.transaction-modal-close:hover {
-    color: #111827;
-}
-
-.transaction-modal-close:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
 .transaction-form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;

@@ -408,7 +408,7 @@ function Transactions() {
             {showAddTransaction && (
                 <AddTransaction
                     accounts={accounts}
-                    onClose={() => setShowAddTransaction(false)}
+                    onCancel={() => setShowAddTransaction(false)}
                     onSuccess={handleCreateSuccess}
                 />
             )}

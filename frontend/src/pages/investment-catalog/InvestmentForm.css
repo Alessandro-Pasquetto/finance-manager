@@ -1,0 +1,129 @@
+.investment-form {
+    padding: 30px;
+    color: var(--text-primary);
+}
+
+.investment-form-header {
+    margin-bottom: 28px;
+}
+
+.investment-form-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.investment-form-title h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.investment-form-title p {
+    margin: 8px 0 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.investment-form-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.investment-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.investment-form-field label {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.investment-form-field input,
+.investment-form-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--background-secondary);
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.investment-form-field input:focus,
+.investment-form-field select:focus {
+    border-color: var(--primary-color);
+}
+
+.investment-form-field input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.7;
+}
+
+.investment-form-error {
+    color: var(--color-danger, #e05252);
+    font-size: 13px;
+    margin: 16px 0 0;
+}
+
+.investment-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.investment-form-cancel-button,
+.investment-form-save-button {
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.2s;
+}
+
+.investment-form-cancel-button {
+    border: 1px solid var(--border-color);
+    background-color: transparent;
+    color: var(--text-primary);
+}
+
+.investment-form-cancel-button:hover {
+    background-color: var(--background-secondary);
+}
+
+.investment-form-save-button {
+    border: 1px solid var(--primary-color);
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.investment-form-save-button:hover {
+    opacity: 0.9;
+}
+
+@media (max-width: 600px) {
+    .investment-form {
+        padding: 22px;
+    }
+
+    .investment-form-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .investment-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .investment-form-actions button {
+        width: 100%;
+    }
+}

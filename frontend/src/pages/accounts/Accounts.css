@@ -2,6 +2,10 @@
     display: flex;
     flex-direction: column;
     gap: 28px;
+    width: 90%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 30px;
 }
 
 /* Header */
@@ -230,6 +234,12 @@
 }
 
 /* Responsive */
+@media (max-width: 1100px) {
+    .accounts-page {
+        width: 100%;
+    }
+}
+
 @media (max-width: 900px) {
     .distribution-chart {
         height: auto;
@@ -281,6 +291,10 @@
 }
 
 @media (max-width: 600px) {
+    .accounts-page {
+        padding: 0 15px;
+    }
+
     .accounts-list-header {
         align-items: center;
     }

@@ -1,5 +1,6 @@
 .account-details-page {
-    max-width: 1200px;
+    width: 90%;
+    max-width: 1600px;
     margin: 0 auto;
     padding: 0 30px;
     color: var(--text-primary);
@@ -43,7 +44,6 @@
 }
 
 /* Balance */
-
 .account-balance-card {
     padding: 28px;
     margin-bottom: 24px;
@@ -74,7 +74,6 @@
 }
 
 /* Chart */
-
 .account-chart-card {
     padding: 26px;
     margin-bottom: 24px;
@@ -185,7 +184,6 @@
 }
 
 /* Statistics */
-
 .account-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -212,17 +210,16 @@
 }
 
 .stat-value.money-in,
-.transaction-amount.money-in {
+.account-details-page .transaction-amount.money-in {
     color: #16a36a;
 }
 
 .stat-value.money-out,
-.transaction-amount.money-out {
+.account-details-page .transaction-amount.money-out {
     color: #dc5555;
 }
 
 /* Transactions */
-
 .account-transactions-section {
     padding: 26px;
     border: 1px solid var(--border-color);
@@ -294,14 +291,14 @@
     background: rgba(220, 85, 85, 0.12);
 }
 
-.transaction-description {
+.account-details-page .transaction-description {
     display: flex;
     flex-direction: column;
     gap: 5px;
     min-width: 0;
 }
 
-.transaction-description strong {
+.account-details-page .transaction-description strong {
     overflow: hidden;
     color: var(--text-primary);
     font-size: 14px;
@@ -310,12 +307,12 @@
     white-space: nowrap;
 }
 
-.transaction-description span {
+.account-details-page .transaction-description span {
     color: var(--text-secondary);
     font-size: 12px;
 }
 
-.transaction-amount {
+.account-details-page .transaction-amount {
     flex-shrink: 0;
     font-size: 14px;
     font-weight: 650;
@@ -329,7 +326,6 @@
 }
 
 /* Loading and errors */
-
 .account-details-loading,
 .account-details-error {
     display: flex;
@@ -357,6 +353,11 @@
 }
 
 /* Responsive */
+@media (max-width: 1100px) {
+    .account-details-page {
+        width: 100%;
+    }
+}
 
 @media (max-width: 700px) {
     .account-details-page {
@@ -422,7 +423,7 @@
         gap: 10px;
     }
 
-    .transaction-amount {
+    .account-details-page .transaction-amount {
         font-size: 12px;
     }
 }
