@@ -1,5 +1,6 @@
 .investment-form {
     padding: 30px;
+    background-color: #ffffff;
     color: var(--text-primary);
 }
 
@@ -50,7 +51,7 @@
     padding: 11px 12px;
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    background-color: var(--background-secondary);
+    background-color: #ffffff;
     color: var(--text-primary);
     font-size: 14px;
     outline: none;
@@ -92,12 +93,12 @@
 
 .investment-form-cancel-button {
     border: 1px solid var(--border-color);
-    background-color: transparent;
+    background-color: #ffffff;
     color: var(--text-primary);
 }
 
 .investment-form-cancel-button:hover {
-    background-color: var(--background-secondary);
+    background-color: #f9fafb;
 }
 
 .investment-form-save-button {

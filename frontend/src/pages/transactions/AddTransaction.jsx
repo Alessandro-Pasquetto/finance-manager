@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { transactionService } from '../../services/transactionService';
-import { transferService } from '../../services/transferService';
+import { transactionsService } from '../../services/transactionsService';
+import { transfersService } from '../../services/transfersService';
 import './AddTransaction.css';
 
 const currencyFormatter = new Intl.NumberFormat('en-IE', {
@@ -78,9 +78,9 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
                     date: formData.date
                 };
 
-                createdTransactions = await transferService.createTransfer(transferRequest);
+                createdTransactions = await transfersService.create(transferRequest);
             } else {
-                createdTransactions = await transactionService.createTransaction(
+                createdTransactions = await transactionsService.create(
                     Number(formData.accountId),
                     {
                         amount: Number(formData.amount),

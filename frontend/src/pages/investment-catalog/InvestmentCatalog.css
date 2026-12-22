@@ -20,6 +20,22 @@
     font-weight: 600;
 }
 
+.investment-catalog-back-button {
+    display: block;
+    padding: 0;
+    margin-bottom: 12px;
+    border: none;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.investment-catalog-back-button:hover {
+    color: var(--primary-color);
+}
+
 .investment-catalog-add-button {
     padding: 10px 16px;
     border: 1px solid var(--primary-color);

@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { accountsService } from '../../services/accountsService';
+import AddTrade from './AddTrade';
 import './Investments.css';
 
 const investments = [
@@ -35,6 +38,10 @@ function formatCurrency(value) {
 
 function Investments() {
     const navigate = useNavigate();
+    const [accounts, setAccounts] = useState([]);
+    const [showAddTrade, setShowAddTrade] = useState(false);
+    const [loadingAccounts, setLoadingAccounts] = useState(false);
+    const [accountError, setAccountError] = useState('');
 
     const totalInvested = investments.reduce(
         (total, investment) => total + investment.investedAmount, 0
@@ -69,6 +76,25 @@ function Investments() {
         currentAngle += category.percentage * 3.6;
         return `${category.color} ${startAngle}deg ${currentAngle}deg`;
     }).join(', ');
+
+    async function openAddTrade() {
+        setLoadingAccounts(true);
+        setAccountError('');
+
+        try {
+            const data = await accountsService.getAll();
+            setAccounts(data);
+            setShowAddTrade(true);
+        } catch (error) {
+            setAccountError(error.message || 'Unable to load bank accounts.');
+        } finally {
+            setLoadingAccounts(false);
+        }
+    }
+
+    async function handleTradeSuccess() {
+        setShowAddTrade(false);
+    }
 
     return (
         <div className="investments-page">
@@ -158,10 +184,17 @@ function Investments() {
                     <button
                         className="investments-trade-button"
                         type="button"
+                        onClick={openAddTrade}
+                        disabled={loadingAccounts}
                     >
-                        Buy / Sell
+                        {loadingAccounts ? 'Loading...' : 'Buy / Sell'}
                     </button>
                 </div>
+
+                {accountError && (
+                    <p className="investment-error">{accountError}</p>
+                )}
+
                 <div className="investment-table-container">
                     <table className="investment-table">
                         <thead>
@@ -200,15 +233,15 @@ function Investments() {
                                         {investment.name}
                                     </td>
                                     <td>
-                                            <span
-                                                className="investment-type"
-                                                style={{
-                                                    backgroundColor: `color-mix(in srgb, ${categoryColor} 12%, transparent)`,
-                                                    color: categoryColor
-                                                }}
-                                            >
-                                                {investment.category}
-                                            </span>
+                                        <span
+                                            className="investment-type"
+                                            style={{
+                                                backgroundColor: `color-mix(in srgb, ${categoryColor} 12%, transparent)`,
+                                                color: categoryColor
+                                            }}
+                                        >
+                                            {investment.category}
+                                        </span>
                                     </td>
                                     <td>{investment.quantity}</td>
                                     <td>{currentUnitPrice.toFixed(2)}</td>
@@ -229,6 +262,15 @@ function Investments() {
                     </table>
                 </div>
             </div>
+
+            {showAddTrade && (
+                <AddTrade
+                    investments={investments}
+                    accounts={accounts}
+                    onCancel={() => setShowAddTrade(false)}
+                    onSuccess={handleTradeSuccess}
+                />
+            )}
         </div>
     );
 }

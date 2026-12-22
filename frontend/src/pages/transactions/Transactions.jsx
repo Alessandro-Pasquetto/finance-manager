@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
-import { accountService } from '../../services/accountService';
-import { transactionService } from '../../services/transactionService';
-import { transferService } from '../../services/transferService';
+import { accountsService } from '../../services/accountsService';
+import { transactionsService } from '../../services/transactionsService';
+import { transfersService } from '../../services/transfersService';
 import AddTransaction from './AddTransaction';
 import './Transactions.css';
 
@@ -89,8 +89,8 @@ function Transactions() {
         async function fetchData() {
             try {
                 const [transactionsData, accountsData] = await Promise.all([
-                    transactionService.getTransactions(),
-                    accountService.getAccounts()
+                    transactionsService.getAll(),
+                    accountsService.getAll()
                 ]);
 
                 setTransactions(transactionsData);
@@ -127,7 +127,7 @@ function Transactions() {
         setShowAddTransaction(false);
 
         try {
-            const updatedAccounts = await accountService.getAccounts();
+            const updatedAccounts = await accountsService.getAll();
             setAccounts(updatedAccounts);
         } catch {
             setActionError('Transaction created, but unable to refresh account balances.');
@@ -152,14 +152,14 @@ function Transactions() {
             setDeletingTransactionId(transaction.id);
 
             if (isTransfer) {
-                await transferService.deleteTransfer(transaction.id);
+                await transfersService.delete(transaction.id);
             } else {
-                await transactionService.deleteTransaction(transaction.id);
+                await transactionsService.delete(transaction.id);
             }
 
             const [updatedTransactions, updatedAccounts] = await Promise.all([
-                transactionService.getTransactions(),
-                accountService.getAccounts()
+                transactionsService.getAll(),
+                accountsService.getAll()
             ]);
 
             setTransactions(updatedTransactions);

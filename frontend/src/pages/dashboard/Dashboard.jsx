@@ -11,8 +11,8 @@ import {
     ResponsiveContainer
 } from 'recharts';
 
-import { accountService } from '../../services/accountService';
-import { transactionService } from '../../services/transactionService';
+import { accountsService } from '../../services/accountsService';
+import { transactionsService } from '../../services/transactionsService';
 import './Dashboard.css';
 
 const formatCurrency = value =>
@@ -83,8 +83,8 @@ function Dashboard() {
             try {
                 const [accountsResponse, transactionsResponse] =
                     await Promise.all([
-                        accountService.getAccounts(),
-                        transactionService.getTransactions()
+                        accountsService.getAll(),
+                        transactionsService.getAll()
                     ]);
 
                 const accounts = accountsResponse.data ?? accountsResponse;

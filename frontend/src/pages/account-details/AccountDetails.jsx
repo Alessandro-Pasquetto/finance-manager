@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { accountService } from '../../services/accountService';
-import { transactionService } from '../../services/transactionService';
+import { accountsService } from '../../services/accountsService';
+import { transactionsService } from '../../services/transactionsService';
 import './AccountDetails.css';
 
 const currencyFormatter = new Intl.NumberFormat('en-IE', {
@@ -254,8 +254,8 @@ function AccountDetails() {
                 setError('');
 
                 const [accountResponse, transactionsResponse] = await Promise.all([
-                    accountService.getAccount(id),
-                    transactionService.getAccountTransactions(id)
+                    accountsService.getById(id),
+                    transactionsService.getByAccountId(id)
                 ]);
 
                 if (ignore) return;

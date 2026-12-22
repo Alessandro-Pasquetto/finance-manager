@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Plus, Wallet, ChevronRight } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import AddAccount from './AddAccount';
-import { accountService } from '../../services/accountService';
+import { accountsService } from '../../services/accountsService';
 import './Accounts.css';
 
 const COLORS = [
@@ -28,7 +28,7 @@ function Accounts() {
     useEffect(() => {
         async function fetchAccounts() {
             try {
-                const data = await accountService.getAccounts();
+                const data = await accountsService.getAll();
                 setAccounts(data);
             } catch (error) {
                 setError(error.message);
@@ -56,7 +56,7 @@ function Accounts() {
         try {
             setError('');
 
-            const createdAccount = await accountService.createAccount(newAccount);
+            const createdAccount = await accountsService.create(newAccount);
 
             setAccounts(prev => [...prev, createdAccount]);
             setShowAddAccount(false);

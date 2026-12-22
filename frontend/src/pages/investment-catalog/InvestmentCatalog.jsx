@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Pencil, Trash2 } from 'lucide-react';
 import { investmentsService } from '../../services/investmentsService';
 import InvestmentForm from './InvestmentForm';
@@ -48,6 +49,7 @@ function formatDate(value) {
 }
 
 function InvestmentCatalog() {
+    const navigate = useNavigate();
     const [investments, setInvestments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -114,7 +116,16 @@ function InvestmentCatalog() {
     return (
         <div className="investment-catalog-page">
             <div className="investment-catalog-header">
-                <h1>Investment Catalog</h1>
+                <div>
+                    <button
+                        type="button"
+                        className="investment-catalog-back-button"
+                        onClick={() => navigate('/investments')}
+                    >
+                        ← Back to Investments
+                    </button>
+                    <h1>Investment Catalog</h1>
+                </div>
                 <button
                     className="investment-catalog-add-button"
                     onClick={openCreateModal}
@@ -176,15 +187,15 @@ function InvestmentCatalog() {
                                         <td>{investment.ticker || '—'}</td>
                                         <td>{investment.exchange || '—'}</td>
                                         <td>
-                                                <span
-                                                    className="investment-catalog-category"
-                                                    style={{
-                                                        backgroundColor: `color-mix(in srgb, ${categoryColor} 12%, transparent)`,
-                                                        color: categoryColor
-                                                    }}
-                                                >
-                                                    {categoryLabels[investment.category] || investment.category}
-                                                </span>
+                                            <span
+                                                className="investment-catalog-category"
+                                                style={{
+                                                    backgroundColor: `color-mix(in srgb, ${categoryColor} 12%, transparent)`,
+                                                    color: categoryColor
+                                                }}
+                                            >
+                                                {categoryLabels[investment.category] || investment.category}
+                                            </span>
                                         </td>
                                         <td>{investment.currency}</td>
                                         <td className="investment-catalog-price">
