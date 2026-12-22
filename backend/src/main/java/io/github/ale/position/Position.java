@@ -69,12 +69,12 @@ public class Position {
         return investedAmount;
     }
 
-    public void add(BigDecimal quantity, BigDecimal investedAmount) {
+    public void addQuantityAndInvestedAmount(BigDecimal quantity, BigDecimal investedAmount) {
         this.quantity = this.quantity.add(quantity);
         this.investedAmount = this.investedAmount.add(investedAmount);
     }
 
-    public void subtract(BigDecimal quantity, BigDecimal investedAmount) {
+    public void subtractQuantityAndInvestedAmount(BigDecimal quantity, BigDecimal investedAmount) {
         this.quantity = this.quantity.subtract(quantity);
         this.investedAmount = this.investedAmount.subtract(investedAmount);
     }

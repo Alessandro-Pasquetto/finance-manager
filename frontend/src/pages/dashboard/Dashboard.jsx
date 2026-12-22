@@ -214,7 +214,9 @@ function Dashboard() {
                                     itemSorter={item => item.dataKey === 'income' ? 0 : 1}
                                 />
 
-                                <Legend />
+                                <Legend
+                                    itemSorter={item => item.dataKey === 'income' ? 0 : 1}
+                                />
 
                                 <Bar
                                     dataKey="income"

@@ -15,6 +15,7 @@ import AccountDetails from './pages/account-details/AccountDetails';
 import Transactions from './pages/transactions/Transactions';
 import Investments from './pages/investments/Investments';
 import InvestmentCatalog from './pages/investment-catalog/InvestmentCatalog';
+import Trades from './pages/trades/Trades';
 
 function App() {
     return (
@@ -36,6 +37,7 @@ function App() {
                             <Route path="/transactions" element={<Transactions />} />
                             <Route path="/investments" element={<Investments />} />
                             <Route path="/investments/catalog" element={<InvestmentCatalog />} />
+                            <Route path="/trades" element={<Trades />} />
                             <Route path="*" element={<NotFound />} />
                         </Route>
                     </Route>

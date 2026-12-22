@@ -59,7 +59,7 @@ public class PositionService {
                         purchaseCost
                 );
             } else {
-                position.add(trade.getQuantity(), purchaseCost);
+                position.addQuantityAndInvestedAmount(trade.getQuantity(), purchaseCost);
             }
 
             positionRepository.save(position);
@@ -79,7 +79,7 @@ public class PositionService {
                 costBasis = averageCost.multiply(trade.getQuantity())
                         .setScale(8, RoundingMode.HALF_UP);
 
-                position.subtract(trade.getQuantity(), costBasis);
+                position.subtractQuantityAndInvestedAmount(trade.getQuantity(), costBasis);
                 positionRepository.save(position);
             }
         }
