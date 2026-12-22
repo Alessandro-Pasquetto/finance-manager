@@ -13,6 +13,7 @@ import {
 
 import { accountsService } from '../../services/accountsService';
 import { transactionsService } from '../../services/transactionsService';
+import { positionsService } from '../../services/positionsService';
 import './Dashboard.css';
 
 const formatCurrency = value =>
@@ -74,6 +75,7 @@ function getMonthlyData(transactions) {
 
 function Dashboard() {
     const [totalBalance, setTotalBalance] = useState(0);
+    const [totalInvestmentValue, setTotalInvestmentValue] = useState(0);
     const [monthlyData, setMonthlyData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -81,21 +83,35 @@ function Dashboard() {
     useEffect(() => {
         async function loadDashboard() {
             try {
-                const [accountsResponse, transactionsResponse] =
-                    await Promise.all([
-                        accountsService.getAll(),
-                        transactionsService.getAll()
-                    ]);
+                const [
+                    accountsResponse,
+                    transactionsResponse,
+                    positionsResponse
+                ] = await Promise.all([
+                    accountsService.getAll(),
+                    transactionsService.getAll(),
+                    positionsService.getAll()
+                ]);
 
                 const accounts = accountsResponse.data ?? accountsResponse;
                 const transactions = transactionsResponse.data ?? transactionsResponse;
+                const positions = positionsResponse.data ?? positionsResponse;
 
                 const balance = accounts.reduce(
                     (total, account) => total + Number(account.balance),
                     0
                 );
 
+                const investmentValue = positions.reduce(
+                    (total, position) =>
+                        total +
+                        Number(position.quantity) *
+                        Number(position.currentUnitPrice ?? 0),
+                    0
+                );
+
                 setTotalBalance(balance);
+                setTotalInvestmentValue(investmentValue);
                 setMonthlyData(getMonthlyData(transactions));
             } catch (err) {
                 setError('Unable to load dashboard data.');
@@ -107,6 +123,7 @@ function Dashboard() {
         loadDashboard();
     }, []);
 
+    const totalAssets = totalBalance + totalInvestmentValue;
     const currentMonthData = monthlyData[monthlyData.length - 1];
 
     return (
@@ -120,7 +137,9 @@ function Dashboard() {
             <section className="dashboard-summary">
                 <div className="summary-card">
                     <h3>Total Assets</h3>
-                    <p>€ 24,850.00</p>
+                    <p>
+                        {loading ? 'Loading...' : formatCurrency(totalAssets)}
+                    </p>
                 </div>
 
                 <Link to="/accounts" className="summary-card summary-card-link">
@@ -132,11 +151,15 @@ function Dashboard() {
 
                 <div className="summary-card">
                     <h3>Investments</h3>
-                    <p>€ 16,500.00</p>
+                    <p>
+                        {loading
+                            ? 'Loading...'
+                            : formatCurrency(totalInvestmentValue)}
+                    </p>
                 </div>
 
                 <div className="summary-card">
-                    <h3>Income</h3>
+                    <h3>Income (This Month)</h3>
                     <p>
                         {loading
                             ? 'Loading...'
@@ -145,7 +168,7 @@ function Dashboard() {
                 </div>
 
                 <div className="summary-card">
-                    <h3>Expenses</h3>
+                    <h3>Expenses (This Month)</h3>
                     <p>
                         {loading
                             ? 'Loading...'
@@ -188,6 +211,7 @@ function Dashboard() {
 
                                 <Tooltip
                                     formatter={value => formatCurrency(value)}
+                                    itemSorter={item => item.dataKey === 'income' ? 0 : 1}
                                 />
 
                                 <Legend />
