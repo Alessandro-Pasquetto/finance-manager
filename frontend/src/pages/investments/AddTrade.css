@@ -14,7 +14,7 @@
     max-width: 550px;
     max-height: 90vh;
     overflow-y: auto;
-    background-color: #ffffff;
+    background-color: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: 12px;
 }
@@ -63,7 +63,7 @@
     padding: 11px 12px;
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    background-color: #ffffff;
+    background-color: var(--page-background);
     color: var(--text-primary);
     font-size: 14px;
     outline: none;
@@ -97,7 +97,7 @@
     justify-content: space-between;
     padding: 16px;
     border-radius: 6px;
-    background-color: #ffffff;
+    background-color: var(--background-secondary);
     border: 1px solid var(--border-color);
 }
 
@@ -114,7 +114,7 @@
 }
 
 .trade-form-error {
-    color: var(--color-danger, #e05252);
+    color: var(--danger-color);
     font-size: 13px;
     margin: 16px 0 0;
 }
@@ -138,12 +138,12 @@
 
 .trade-form-cancel {
     border: 1px solid var(--border-color);
-    background-color: #ffffff;
+    background-color: var(--card-background);
     color: var(--text-primary);
 }
 
 .trade-form-cancel:hover:not(:disabled) {
-    background-color: #f9fafb;
+    background-color: var(--background-secondary);
 }
 
 .trade-form-submit {

@@ -153,7 +153,7 @@
     border: 1px solid var(--border-color);
     border-radius: 8px;
     font-size: 13px;
-    color: #374151;
+    color: var(--text-primary);
     outline: none;
 }
 
@@ -229,7 +229,7 @@
     box-sizing: border-box;
     padding: 17px 20px;
     border-top: 1px solid var(--background-secondary);
-    color: #4b5563;
+    color: var(--text-primary);
     font-size: 13px;
     white-space: nowrap;
     vertical-align: middle;
@@ -273,6 +273,8 @@
     font-weight: 500;
 }
 
+/* Light Theme */
+
 .transaction-type.income,
 .transaction-type.transfer_in,
 .transaction-type.sell {
@@ -285,6 +287,22 @@
 .transaction-type.buy {
     background-color: #fee2e2;
     color: #b91c1c;
+}
+
+/* Dark Theme */
+
+[data-theme="dark"] .transaction-type.income,
+[data-theme="dark"] .transaction-type.transfer_in,
+[data-theme="dark"] .transaction-type.sell {
+    background-color: #14532d;
+    color: #86efac;
+}
+
+[data-theme="dark"] .transaction-type.expense,
+[data-theme="dark"] .transaction-type.transfer_out,
+[data-theme="dark"] .transaction-type.buy {
+    background-color: #7f1d1d;
+    color: #fca5a5;
 }
 
 /* Account Link */

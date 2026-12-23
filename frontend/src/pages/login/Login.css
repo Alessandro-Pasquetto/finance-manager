@@ -4,7 +4,7 @@
     justify-content: center;
     align-items: center;
     padding: 24px;
-    background-color: #f5f7fb;
+    background-color: var(--page-background);
 }
 
 .login-container {
@@ -19,7 +19,7 @@
 
 .login-container h1 {
     margin: 0 0 8px;
-    color: #172554;
+    color: var(--text-primary);
     font-size: 28px;
     font-weight: 700;
     text-align: center;
@@ -57,7 +57,7 @@
 }
 
 .login-container label {
-    color: #374151;
+    color: var(--text-primary);
     font-size: 14px;
     font-weight: 600;
 }
@@ -65,16 +65,16 @@
 .login-container input {
     width: 100%;
     padding: 12px 14px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     outline: none;
     color: var(--text-primary);
-    background-color: var(--card-background);
+    background-color: var(--page-background);
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .login-container input::placeholder {
-    color: #9ca3af;
+    color: var(--text-secondary);
 }
 
 .login-container input:focus {
@@ -95,7 +95,7 @@
 }
 
 .login-container button:hover {
-    background-color: #1d4ed8;
+    opacity: 0.9;
 }
 
 .auth-link {
@@ -113,6 +113,14 @@
 
 .auth-link a:hover {
     text-decoration: underline;
+}
+
+/* Dark theme */
+
+[data-theme="dark"] .form-error {
+    border-color: #7f1d1d;
+    color: #fca5a5;
+    background-color: #450a0a;
 }
 
 @media (max-width: 480px) {

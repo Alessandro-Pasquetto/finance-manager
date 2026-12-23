@@ -11,7 +11,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    background: #fff;
+    background: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: 7px;
     color: var(--text-primary);
@@ -79,7 +79,7 @@
     left: 0;
     right: 0;
     z-index: 100;
-    background: #fff;
+    background: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: 8px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
@@ -121,7 +121,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    background: #fff;
+    background: var(--card-background);
     border: none;
     border-bottom: 1px solid var(--border-color);
     text-align: left;
@@ -134,11 +134,11 @@
 }
 
 .investment-select-option:hover {
-    background: #f9fafb;
+    background: var(--background-secondary);
 }
 
 .investment-select-option.selected {
-    background: #eff6ff;
+    background: color-mix(in srgb, var(--primary-color) 12%, var(--card-background));
 }
 
 .investment-option-content {
@@ -195,45 +195,45 @@
 
 .investment-category.stock {
     color: var(--category-stock);
-    background-color: color-mix(in srgb, var(--category-stock) 12%, white);
+    background-color: color-mix(in srgb, var(--category-stock) 12%, var(--card-background));
 }
 
 .investment-category.etf {
     color: var(--category-etf);
-    background-color: color-mix(in srgb, var(--category-etf) 12%, white);
+    background-color: color-mix(in srgb, var(--category-etf) 12%, var(--card-background));
 }
 
 .investment-category.bond {
     color: var(--category-bond);
-    background-color: color-mix(in srgb, var(--category-bond) 12%, white);
+    background-color: color-mix(in srgb, var(--category-bond) 12%, var(--card-background));
 }
 
 .investment-category.mutual_fund {
     color: var(--category-mutual-fund);
-    background-color: color-mix(in srgb, var(--category-mutual-fund) 12%, white);
+    background-color: color-mix(in srgb, var(--category-mutual-fund) 12%, var(--card-background));
 }
 
 .investment-category.crypto {
     color: var(--category-crypto);
-    background-color: color-mix(in srgb, var(--category-crypto) 12%, white);
+    background-color: color-mix(in srgb, var(--category-crypto) 12%, var(--card-background));
 }
 
 .investment-category.commodity {
     color: var(--category-commodity);
-    background-color: color-mix(in srgb, var(--category-commodity) 12%, white);
+    background-color: color-mix(in srgb, var(--category-commodity) 12%, var(--card-background));
 }
 
 .investment-category.real_estate {
     color: var(--category-real-estate);
-    background-color: color-mix(in srgb, var(--category-real-estate) 12%, white);
+    background-color: color-mix(in srgb, var(--category-real-estate) 12%, var(--card-background));
 }
 
 .investment-category.pension_fund {
     color: var(--category-pension-fund);
-    background-color: color-mix(in srgb, var(--category-pension-fund) 12%, white);
+    background-color: color-mix(in srgb, var(--category-pension-fund) 12%, var(--card-background));
 }
 
 .investment-category.other {
     color: var(--category-other);
-    background-color: color-mix(in srgb, var(--category-other) 12%, white);
+    background-color: color-mix(in srgb, var(--category-other) 12%, var(--card-background));
 }

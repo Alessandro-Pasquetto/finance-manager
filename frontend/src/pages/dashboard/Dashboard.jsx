@@ -84,11 +84,12 @@ function Dashboard() {
     const [totalBalance, setTotalBalance] = useState(0);
     const [totalInvestmentValue, setTotalInvestmentValue] = useState(0);
     const [monthlyData, setMonthlyData] = useState([]);
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
     useEffect(() => {
-        async function loadDashboard() {
+        async function fetchDashboardData() {
             try {
                 const [
                     accountsResponse,
@@ -120,14 +121,14 @@ function Dashboard() {
                 setTotalBalance(balance);
                 setTotalInvestmentValue(investmentValue);
                 setMonthlyData(getMonthlyData(transactions));
-            } catch {
-                setError('Unable to load dashboard data.');
+            } catch (error) {
+                setError(error.message || 'Unable to load dashboard data.');
             } finally {
                 setLoading(false);
             }
         }
 
-        loadDashboard();
+        fetchDashboardData();
     }, []);
 
     const totalAssets = totalBalance + totalInvestmentValue;
@@ -184,9 +185,25 @@ function Dashboard() {
                 </div>
 
                 <p className="summary-card-value">
-                    {loading ? 'Loading...' : formatCurrency(card.value)}
+                    {formatCurrency(card.value)}
                 </p>
             </>
+        );
+    }
+
+    if (loading) {
+        return (
+            <div className="dashboard-page">
+                Loading dashboard...
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="dashboard-page">
+                <p className="dashboard-error">{error}</p>
+            </div>
         );
     }
 
@@ -198,10 +215,6 @@ function Dashboard() {
                     <p>Overview of your financial situation</p>
                 </div>
             </header>
-
-            {error && (
-                <p className="dashboard-error">{error}</p>
-            )}
 
             <section className="dashboard-section">
                 <h2 className="dashboard-section-title">
@@ -252,88 +265,88 @@ function Dashboard() {
                 </div>
 
                 <div className="chart-container">
-                    {loading ? (
-                        <div className="chart-placeholder">
-                            Loading chart data...
-                        </div>
-                    ) : (
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart
-                                data={monthlyData}
-                                margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
-                                barGap={5}
-                            >
-                                <CartesianGrid
-                                    strokeDasharray="3 3"
-                                    vertical={false}
-                                    stroke="var(--border-color)"
-                                />
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                            data={monthlyData}
+                            margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+                            barGap={5}
+                        >
+                            <CartesianGrid
+                                strokeDasharray="3 3"
+                                vertical={false}
+                                stroke="var(--border-color)"
+                            />
 
-                                <XAxis
-                                    dataKey="month"
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
-                                    dy={10}
-                                />
+                            <XAxis
+                                dataKey="month"
+                                axisLine={false}
+                                tickLine={false}
+                                tick={{
+                                    fill: 'var(--text-secondary)',
+                                    fontSize: 12
+                                }}
+                                dy={10}
+                            />
 
-                                <YAxis
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
-                                    tickFormatter={value =>
-                                        `€${Number(value).toLocaleString('it-IT')}`
-                                    }
-                                    width={75}
-                                />
+                            <YAxis
+                                axisLine={false}
+                                tickLine={false}
+                                tick={{
+                                    fill: 'var(--text-secondary)',
+                                    fontSize: 12
+                                }}
+                                tickFormatter={value =>
+                                    `€${Number(value).toLocaleString('it-IT')}`
+                                }
+                                width={75}
+                            />
 
-                                <Tooltip
-                                    formatter={value => formatCurrency(value)}
-                                    itemSorter={item =>
-                                        item.dataKey === 'income' ? 0 : 1
-                                    }
-                                    contentStyle={{
-                                        backgroundColor: 'var(--card-background)',
-                                        border: '1px solid var(--border-color)',
-                                        borderRadius: '10px',
-                                        color: 'var(--text-primary)'
-                                    }}
-                                    labelStyle={{
-                                        color: 'var(--text-primary)',
-                                        fontWeight: 600,
-                                        marginBottom: 6
-                                    }}
-                                />
+                            <Tooltip
+                                formatter={value => formatCurrency(value)}
+                                itemSorter={item =>
+                                    item.dataKey === 'income' ? 0 : 1
+                                }
+                                contentStyle={{
+                                    backgroundColor: 'var(--card-background)',
+                                    border: '1px solid var(--border-color)',
+                                    borderRadius: '10px',
+                                    color: 'var(--text-primary)'
+                                }}
+                                labelStyle={{
+                                    color: 'var(--text-primary)',
+                                    fontWeight: 600,
+                                    marginBottom: 6
+                                }}
+                            />
 
-                                <Legend
-                                    verticalAlign="top"
-                                    align="right"
-                                    iconType="circle"
-                                    iconSize={8}
-                                    itemSorter={item =>
-                                        item.dataKey === 'income' ? 0 : 1
-                                    }
-                                    wrapperStyle={{ paddingBottom: 20 }}
-                                />
+                            <Legend
+                                verticalAlign="top"
+                                align="right"
+                                iconType="circle"
+                                iconSize={8}
+                                itemSorter={item =>
+                                    item.dataKey === 'income' ? 0 : 1
+                                }
+                                wrapperStyle={{ paddingBottom: 20 }}
+                            />
 
-                                <Bar
-                                    dataKey="income"
-                                    name="Income"
-                                    fill="#2563eb"
-                                    radius={[5, 5, 0, 0]}
-                                    maxBarSize={28}
-                                />
+                            <Bar
+                                dataKey="income"
+                                name="Income"
+                                fill="#2563eb"
+                                radius={[5, 5, 0, 0]}
+                                maxBarSize={28}
+                            />
 
-                                <Bar
-                                    dataKey="expenses"
-                                    name="Expenses"
-                                    fill="#f97316"
-                                    radius={[5, 5, 0, 0]}
-                                    maxBarSize={28}
-                                />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    )}
+                            <Bar
+                                dataKey="expenses"
+                                name="Expenses"
+                                fill="#f97316"
+                                radius={[5, 5, 0, 0]}
+                                maxBarSize={28}
+                            />
+                        </BarChart>
+                    </ResponsiveContainer>
                 </div>
             </section>
         </div>

@@ -1,3 +1,4 @@
+
 :root {
   /* Typography */
   font-family: Arial, Helvetica, sans-serif;
@@ -5,7 +6,11 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
 
+/* Light Theme */
+:root,
+[data-theme="light"] {
   /* Colors */
   --primary-color: #2563eb;
   --success-color: #16a34a;
@@ -15,6 +20,7 @@
   --page-background: #f9fafb;
   --card-background: #ffffff;
   --background-secondary: #f3f4f6;
+  --sidebar-background: #111827;
 
   /* Text */
   --text-primary: #1f2937;
@@ -22,7 +28,32 @@
 
   /* Borders */
   --border-color: #e5e7eb;
+  --sidebar-border: #e5e7eb;
+}
 
+/* Dark Theme */
+[data-theme="dark"] {
+  /* Colors */
+  --primary-color: #3b82f6;
+  --success-color: #22c55e;
+  --danger-color: #ef4444;
+
+  /* Backgrounds */
+  --page-background: #111827;
+  --card-background: #1f2937;
+  --background-secondary: #374151;
+  --sidebar-background: #1f2937;
+
+  /* Text */
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+
+  /* Borders */
+  --border-color: #374151;
+  --sidebar-border: #374151;
+}
+
+:root {
   color: var(--text-primary);
   background-color: var(--page-background);
 }
@@ -35,6 +66,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background-color: var(--page-background);
+  color: var(--text-primary);
 }
 
 button,

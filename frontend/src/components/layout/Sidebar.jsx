@@ -6,16 +6,18 @@ import {
     ArrowLeftRight,
     ChartNoAxesCombined,
     FileChartColumn,
-    Settings,
+    Settings as SettingsIcon,
     LogOut,
     Menu,
     X
 } from 'lucide-react';
 
+import SettingsPopup from '../Settings/Settings';
 import './Sidebar.css';
 
 function Sidebar({ onLogout }) {
     const [isOpen, setIsOpen] = useState(false);
+    const [showSettings, setShowSettings] = useState(false);
 
     const menuItems = [
         { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -84,16 +86,16 @@ function Sidebar({ onLogout }) {
                     </div>
 
                     <div className="sidebar-bottom">
-                        <NavLink
-                            to="/settings"
-                            onClick={closeSidebar}
-                            className={({ isActive }) =>
-                                `sidebar-link ${isActive ? 'active' : ''}`
-                            }
+                        <button
+                            className="sidebar-link"
+                            onClick={() => {
+                                closeSidebar();
+                                setShowSettings(true);
+                            }}
                         >
-                            <Settings size={20} />
+                            <SettingsIcon size={20} />
                             <span>Settings</span>
-                        </NavLink>
+                        </button>
 
                         <button
                             className="sidebar-link logout-button"
@@ -108,6 +110,12 @@ function Sidebar({ onLogout }) {
                     </div>
                 </nav>
             </aside>
+
+            {showSettings && (
+                <SettingsPopup
+                    onClose={() => setShowSettings(false)}
+                />
+            )}
         </>
     );
 }

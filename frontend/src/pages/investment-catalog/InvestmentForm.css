@@ -1,6 +1,6 @@
 .investment-form {
     padding: 30px;
-    background-color: #ffffff;
+    background-color: var(--card-background);
     color: var(--text-primary);
 }
 
@@ -18,6 +18,7 @@
     margin: 0;
     font-size: 22px;
     font-weight: 600;
+    color: var(--text-primary);
 }
 
 .investment-form-title p {
@@ -51,7 +52,7 @@
     padding: 11px 12px;
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    background-color: #ffffff;
+    background-color: var(--page-background);
     color: var(--text-primary);
     font-size: 14px;
     outline: none;
@@ -69,7 +70,7 @@
 }
 
 .investment-form-error {
-    color: var(--color-danger, #e05252);
+    color: var(--danger-color);
     font-size: 13px;
     margin: 16px 0 0;
 }
@@ -93,12 +94,12 @@
 
 .investment-form-cancel-button {
     border: 1px solid var(--border-color);
-    background-color: #ffffff;
+    background-color: var(--card-background);
     color: var(--text-primary);
 }
 
 .investment-form-cancel-button:hover {
-    background-color: #f9fafb;
+    background-color: var(--background-secondary);
 }
 
 .investment-form-save-button {
