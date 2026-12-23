@@ -13,6 +13,17 @@
     margin-bottom: 28px;
 }
 
+.account-header-content {
+    width: 100%;
+}
+
+.account-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
 .account-details-header h1 {
     margin: 14px 0 4px;
     font-size: 30px;
@@ -22,6 +33,41 @@
 .account-subtitle {
     margin: 0;
     color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.delete-account-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--danger-color);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.delete-account-button:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.1);
+    border-color: var(--danger-color);
+}
+
+.delete-account-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.account-delete-error {
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    border-radius: 8px;
+    background: rgba(220, 38, 38, 0.08);
+    color: var(--danger-color);
     font-size: 14px;
 }
 
@@ -44,6 +90,7 @@
 }
 
 /* Balance */
+
 .account-balance-card {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -109,6 +156,7 @@
 }
 
 /* Chart */
+
 .account-chart-card {
     padding: 26px;
     margin-bottom: 24px;
@@ -219,6 +267,7 @@
 }
 
 /* Statistics */
+
 .account-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -255,6 +304,7 @@
 }
 
 /* Transactions */
+
 .account-transactions-section {
     padding: 26px;
     border: 1px solid var(--border-color);
@@ -361,6 +411,7 @@
 }
 
 /* Loading and errors */
+
 .account-details-loading,
 .account-details-error {
     display: flex;
@@ -388,6 +439,7 @@
 }
 
 /* Responsive */
+
 @media (max-width: 1100px) {
     .account-details-page {
         width: 100%;
@@ -458,6 +510,15 @@
 
     .account-details-header h1 {
         font-size: 25px;
+    }
+
+    .account-title-row {
+        gap: 12px;
+    }
+
+    .delete-account-button {
+        width: 36px;
+        height: 36px;
     }
 
     .account-balance-card {

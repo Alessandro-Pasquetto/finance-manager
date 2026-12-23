@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Copy, Check } from 'lucide-react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Copy, Check, Trash2 } from 'lucide-react';
 import { accountsService } from '../../services/accountsService';
 import { transactionsService } from '../../services/transactionsService';
 import './AccountDetails.css';
@@ -239,6 +239,7 @@ function buildChart(points) {
 
 function AccountDetails() {
     const { id } = useParams();
+    const navigate = useNavigate();
 
     const [account, setAccount] = useState(null);
     const [transactions, setTransactions] = useState([]);
@@ -246,6 +247,7 @@ function AccountDetails() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [ibanCopied, setIbanCopied] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     async function handleCopyIban() {
         try {
@@ -257,6 +259,29 @@ function AccountDetails() {
             }, 2000);
         } catch (error) {
             console.error('Unable to copy IBAN:', error);
+        }
+    }
+
+    async function handleDeleteAccount() {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete "${account.name}"?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setDeleting(true);
+            setError('');
+
+            await accountsService.delete(id);
+
+            navigate('/accounts');
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                'Unable to delete account.'
+            );
+            setDeleting(false);
         }
     }
 
@@ -340,10 +365,21 @@ function AccountDetails() {
         );
     }
 
-    if (error || !account) {
+    if (error && !account) {
         return (
             <div className="account-details-error">
-                <p>{error || 'Account not found.'}</p>
+                <p>{error}</p>
+                <Link to="/accounts" className="back-link">
+                    Back to accounts
+                </Link>
+            </div>
+        );
+    }
+
+    if (!account) {
+        return (
+            <div className="account-details-error">
+                <p>Account not found.</p>
                 <Link to="/accounts" className="back-link">
                     Back to accounts
                 </Link>
@@ -354,16 +390,38 @@ function AccountDetails() {
     return (
         <div className="account-details-page">
             <div className="account-details-header">
-                <div>
+                <div className="account-header-content">
                     <Link to="/accounts" className="back-link">
                         <span>←</span> Back to accounts
                     </Link>
-                    <h1>{account.name}</h1>
-                    <p className="account-subtitle">
-                        {account.bank || 'Bank account'}
-                    </p>
+
+                    <div className="account-title-row">
+                        <div>
+                            <h1>{account.name}</h1>
+                            <p className="account-subtitle">
+                                {account.bank || 'Bank account'}
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            className="delete-account-button"
+                            onClick={handleDeleteAccount}
+                            disabled={deleting}
+                            title="Delete account"
+                            aria-label="Delete account"
+                        >
+                            <Trash2 size={19} />
+                        </button>
+                    </div>
                 </div>
             </div>
+
+            {error && (
+                <div className="account-delete-error">
+                    {error}
+                </div>
+            )}
 
             <section className="account-balance-card">
                 <div className="balance-info">
@@ -418,6 +476,7 @@ function AccountDetails() {
                         <h2>Balance History</h2>
                         <p>How your account balance has changed over time</p>
                     </div>
+
                     <div className="account-periods">
                         {periods.map(item => (
                             <button
@@ -480,6 +539,7 @@ function AccountDetails() {
                                 d={chart.areaPath}
                                 className="chart-area"
                             />
+
                             <path
                                 d={chart.linePath}
                                 className="chart-line"
@@ -515,12 +575,14 @@ function AccountDetails() {
                         +{formatCurrency(statistics.moneyIn)}
                     </div>
                 </div>
+
                 <div className="account-stat-card">
                     <div className="stat-label">Money Out</div>
                     <div className="stat-value money-out">
                         -{formatCurrency(statistics.moneyOut)}
                     </div>
                 </div>
+
                 <div className="account-stat-card">
                     <div className="stat-label">Transactions</div>
                     <div className="stat-value">
@@ -535,6 +597,7 @@ function AccountDetails() {
                         <h2>Recent Transactions</h2>
                         <p>Transactions associated with this account</p>
                     </div>
+
                     <Link to="/transactions" className="view-all-link">
                         View all
                     </Link>
@@ -562,6 +625,7 @@ function AccountDetails() {
                                         <div className={`transaction-icon ${transaction.type?.toLowerCase()} ${getTransactionDirection(transaction.type)}`}>
                                             {isPositiveTransaction(transaction.type) ? '+' : '−'}
                                         </div>
+
                                         <div className="transaction-description">
                                             <strong>
                                                 {transaction.description || transaction.category || 'Transaction'}
@@ -571,6 +635,7 @@ function AccountDetails() {
                                             </span>
                                         </div>
                                     </div>
+
                                     <div className={`transaction-amount ${transaction.type?.toLowerCase()} ${getTransactionDirection(transaction.type)}`}>
                                         {isPositiveTransaction(transaction.type) ? '+' : '-'}
                                         {formatCurrency(transaction.amount)}

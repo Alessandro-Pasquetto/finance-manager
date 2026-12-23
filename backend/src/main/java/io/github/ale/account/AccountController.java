@@ -35,4 +35,10 @@ public class AccountController {
     ) {
         return accountService.createAccount(request);
     }
+
+    @DeleteMapping("/{accountId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount(@PathVariable Long accountId) {
+        accountService.deleteAccount(accountId);
+    }
 }

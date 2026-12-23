@@ -46,7 +46,7 @@ function Accounts() {
     );
 
     function formatCurrency(value) {
-        return value.toLocaleString('it-IT', {
+        return value.toLocaleString('en-IE', {
             style: 'currency',
             currency: 'EUR'
         });

@@ -64,4 +64,17 @@ public class AccountService {
 
         return AccountResponse.from(savedAccount);
     }
+
+    @Transactional
+    public void deleteAccount(Long accountId) {
+        User user = authenticatedUserService.getAuthenticatedUser();
+
+        Account account = accountRepository.findByIdAndUser_Id(accountId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Account not found"
+                ));
+
+        accountRepository.delete(account);
+    }
 }

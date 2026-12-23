@@ -28,7 +28,7 @@ function AddAccount({ onClose, onSave }) {
     }
 
     return (
-        <div className="add-account-overlay" onClick={onClose}>
+        <div className="add-account-overlay">
             <div className="add-account-modal" onClick={event => event.stopPropagation()}>
                 <div className="add-account-header">
                     <div>

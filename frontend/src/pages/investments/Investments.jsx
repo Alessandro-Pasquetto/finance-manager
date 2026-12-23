@@ -42,10 +42,12 @@ const categoryColors = {
     OTHER: 'var(--category-other)'
 };
 
-function formatCurrency(value, currency = 'EUR') {
+function formatCurrency(value, currency = 'EUR', maximumFractionDigits = 2) {
     return new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits
     }).format(value);
 }
 
@@ -473,7 +475,8 @@ function Investments() {
                                                 {position.currentUnitPrice !== null
                                                     ? formatCurrency(
                                                         position.currentUnitPrice,
-                                                        position.currency
+                                                        position.currency,
+                                                        6
                                                     )
                                                     : '—'}
                                             </td>
