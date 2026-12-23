@@ -38,7 +38,7 @@ function formatQuantity(value) {
 
 function formatPrice(value) {
     if (value == null) return '—';
-    return priceFormatter.format(value);
+    return `€${priceFormatter.format(value)}`;
 }
 
 function formatDate(value) {

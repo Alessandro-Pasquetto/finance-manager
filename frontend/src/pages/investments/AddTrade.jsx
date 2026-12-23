@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { tradesService } from '../../services/tradesService';
+import InvestmentSelect from '../investments/InvestmentSelect';
 import './AddTrade.css';
 
 const currencyFormatter = new Intl.NumberFormat('en-IE', {
@@ -14,7 +15,10 @@ function formatCurrency(value) {
 function getToday() {
     const today = new Date();
     const offset = today.getTimezoneOffset();
-    return new Date(today.getTime() - offset * 60000).toISOString().slice(0, 10);
+
+    return new Date(today.getTime() - offset * 60000)
+        .toISOString()
+        .slice(0, 10);
 }
 
 function AddTrade({ investments, accounts, onCancel, onSuccess }) {
@@ -27,6 +31,7 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
         commission: '0',
         executedAt: getToday()
     });
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -45,6 +50,15 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
         setFormData(previous => ({
             ...previous,
             [name]: value
+        }));
+
+        setError('');
+    }
+
+    function handleInvestmentChange(value) {
+        setFormData(previous => ({
+            ...previous,
+            investmentId: value
         }));
 
         setError('');
@@ -98,13 +112,17 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
 
     return (
         <div className="trade-modal-overlay">
-            <div className="trade-modal" onClick={event => event.stopPropagation()}>
+            <div
+                className="trade-modal"
+                onClick={event => event.stopPropagation()}
+            >
                 <div className="trade-modal-header">
                     <h2 className="trade-modal-title">New Trade</h2>
                 </div>
 
                 <form className="trade-form" onSubmit={handleSubmit}>
                     <div className="trade-form-fields">
+
                         <div className="trade-form-field">
                             <label htmlFor="trade-type">Type</label>
                             <select
@@ -121,21 +139,13 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
 
                         <div className="trade-form-field">
                             <label htmlFor="trade-investment">Investment</label>
-                            <select
-                                id="trade-investment"
-                                name="investmentId"
+
+                            <InvestmentSelect
+                                investments={investments}
                                 value={formData.investmentId}
-                                onChange={handleChange}
+                                onChange={handleInvestmentChange}
                                 disabled={loading}
-                                required
-                            >
-                                <option value="">Select an investment</option>
-                                {investments.map(investment => (
-                                    <option key={investment.id} value={investment.id}>
-                                        {investment.name}
-                                    </option>
-                                ))}
-                            </select>
+                            />
                         </div>
 
                         <div className="trade-form-field">
@@ -149,9 +159,13 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
                                 required
                             >
                                 <option value="">Select a bank account</option>
+
                                 {accounts.map(account => (
                                     <option key={account.id} value={account.id}>
-                                        {account.name}{account.bank ? ` - ${account.bank}` : ''} ({formatCurrency(account.balance)})
+                                        {account.name}
+                                        {account.bank ? ` - ${account.bank}` : ''}
+                                        {' '}
+                                        ({formatCurrency(account.balance)})
                                     </option>
                                 ))}
                             </select>
@@ -223,7 +237,9 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
 
                         <div className="trade-form-total">
                             <span>
-                                {formData.type === 'BUY' ? 'Total to pay' : 'Net sale proceeds'}
+                                {formData.type === 'BUY'
+                                    ? 'Total to pay'
+                                    : 'Net sale proceeds'}
                             </span>
                             <strong>{formatCurrency(total)}</strong>
                         </div>
@@ -242,6 +258,7 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
                         >
                             Cancel
                         </button>
+
                         <button
                             type="submit"
                             className="trade-form-submit"

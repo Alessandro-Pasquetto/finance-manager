@@ -46,40 +46,52 @@ public class PositionService {
 
         BigDecimal costBasis = null;
 
-        if (trade.getType() == TradeType.BUY) {
-            BigDecimal purchaseCost = trade.getQuantity()
-                    .multiply(trade.getUnitPrice())
-                    .add(trade.getCommission());
+        switch (trade.getType()) {
+            case BUY -> {
+                BigDecimal purchaseCost = trade.getQuantity()
+                        .multiply(trade.getUnitPrice())
+                        .add(trade.getCommission());
 
-            if (position == null) {
-                position = new Position(
-                        investment,
-                        account,
-                        trade.getQuantity(),
-                        purchaseCost
-                );
-            } else {
-                position.addQuantityAndInvestedAmount(trade.getQuantity(), purchaseCost);
-            }
+                if (position == null) {
+                    position = new Position(
+                            investment,
+                            account,
+                            trade.getQuantity(),
+                            purchaseCost
+                    );
+                } else {
+                    position.addQuantityAndInvestedAmount(
+                            trade.getQuantity(),
+                            purchaseCost
+                    );
+                }
 
-            positionRepository.save(position);
-        } else {
-            if (position == null || position.getQuantity().compareTo(trade.getQuantity()) < 0) {
-                throw new IllegalArgumentException("Insufficient investment quantity");
-            }
-
-            if (position.getQuantity().compareTo(trade.getQuantity()) == 0) {
-                costBasis = position.getInvestedAmount();
-                positionRepository.delete(position);
-            } else {
-                BigDecimal averageCost = position.getInvestedAmount()
-                        .divide(position.getQuantity(), 8, RoundingMode.HALF_UP);
-
-                costBasis = averageCost.multiply(trade.getQuantity())
-                        .setScale(8, RoundingMode.HALF_UP);
-
-                position.subtractQuantityAndInvestedAmount(trade.getQuantity(), costBasis);
                 positionRepository.save(position);
+            }
+
+            case SELL -> {
+                if (position == null ||
+                        position.getQuantity().compareTo(trade.getQuantity()) < 0) {
+                    throw new IllegalArgumentException("Insufficient investment quantity");
+                }
+
+                if (position.getQuantity().compareTo(trade.getQuantity()) == 0) {
+                    costBasis = position.getInvestedAmount();
+                    positionRepository.delete(position);
+                } else {
+                    BigDecimal averageCost = position.getInvestedAmount()
+                            .divide(position.getQuantity(), 8, RoundingMode.HALF_UP);
+
+                    costBasis = averageCost.multiply(trade.getQuantity())
+                            .setScale(8, RoundingMode.HALF_UP);
+
+                    position.subtractQuantityAndInvestedAmount(
+                            trade.getQuantity(),
+                            costBasis
+                    );
+
+                    positionRepository.save(position);
+                }
             }
         }
 
@@ -95,19 +107,26 @@ public class PositionService {
                 )
                 .orElseThrow(() -> new IllegalStateException("Position not found"));
 
-        if (trade.getType() == TradeType.BUY) {
-            BigDecimal investedAmount = trade.getUnitPrice()
-                    .multiply(trade.getQuantity())
-                    .add(trade.getCommission());
+        switch (trade.getType()) {
+            case BUY -> {
+                BigDecimal investedAmount = trade.getUnitPrice()
+                        .multiply(trade.getQuantity())
+                        .add(trade.getCommission());
 
-            if (position.getQuantity().compareTo(trade.getQuantity()) == 0) {
-                positionRepository.delete(position);
-            } else {
-                position.subtractQuantityAndInvestedAmount(trade.getQuantity(), investedAmount);
+                if (position.getQuantity().compareTo(trade.getQuantity()) == 0) {
+                    positionRepository.delete(position);
+                } else {
+                    position.subtractQuantityAndInvestedAmount(
+                            trade.getQuantity(),
+                            investedAmount
+                    );
+                }
             }
 
-        } else {
-            position.addQuantityAndInvestedAmount(trade.getQuantity(), trade.getCostBasis());
+            case SELL -> position.addQuantityAndInvestedAmount(
+                    trade.getQuantity(),
+                    trade.getCostBasis()
+            );
         }
     }
 }

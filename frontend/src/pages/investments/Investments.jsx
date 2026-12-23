@@ -30,13 +30,11 @@ const categoryColors = {
     OTHER: 'var(--category-other)'
 };
 
-const currencyFormatter = new Intl.NumberFormat('en-IE', {
-    style: 'currency',
-    currency: 'EUR'
-});
-
-function formatCurrency(value) {
-    return currencyFormatter.format(value);
+function formatCurrency(value, currency = 'EUR') {
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency
+    }).format(value);
 }
 
 function Investments() {
@@ -70,11 +68,15 @@ function Investments() {
     const portfolio = positions.map(position => {
         const currentUnitPrice = position.currentUnitPrice ?? 0;
         const currentValue = position.quantity * currentUnitPrice;
-        const profit = currentValue - position.investedAmount;
+        const isEuro = position.currency === 'EUR';
 
-        const profitPercentage = position.investedAmount > 0
+        const profit = isEuro
+            ? currentValue - position.investedAmount
+            : null;
+
+        const profitPercentage = isEuro && position.investedAmount > 0
             ? (profit / position.investedAmount) * 100
-            : 0;
+            : null;
 
         return {
             ...position,
@@ -85,20 +87,32 @@ function Investments() {
         };
     });
 
+    const euroPortfolio = portfolio.filter(
+        position => position.currency === 'EUR'
+    );
+
     const totalInvested = portfolio.reduce(
         (total, position) => total + position.investedAmount,
         0
     );
 
-    const currentValue = portfolio.reduce(
+    const currentValue = euroPortfolio.reduce(
         (total, position) => total + position.currentValue,
         0
     );
 
-    const profitLoss = currentValue - totalInvested;
+    const euroTotalInvested = euroPortfolio.reduce(
+        (total, position) => total + position.investedAmount,
+        0
+    );
 
-    const profitPercentage = totalInvested > 0
-        ? (profitLoss / totalInvested) * 100
+    const profitLoss = euroPortfolio.reduce(
+        (total, position) => total + position.profit,
+        0
+    );
+
+    const profitPercentage = euroTotalInvested > 0
+        ? (profitLoss / euroTotalInvested) * 100
         : 0;
 
     const categoryData = Object.entries(
@@ -186,7 +200,7 @@ function Investments() {
                 <>
                     <div className="investment-summary">
                         <div className="investment-summary-card">
-                            <span>Current Value</span>
+                            <span>Current Value (EUR positions)</span>
                             <h2>{formatCurrency(currentValue)}</h2>
                         </div>
 
@@ -196,7 +210,8 @@ function Investments() {
                         </div>
 
                         <div className="investment-summary-card">
-                            <span>Total Profit / Loss</span>
+                            <span>Profit / Loss (EUR positions)</span>
+
                             <h2 className={profitLoss >= 0 ? 'positive' : 'negative'}>
                                 {profitLoss >= 0 ? '+' : ''}
                                 {formatCurrency(profitLoss)}
@@ -212,7 +227,7 @@ function Investments() {
                     <div className="investment-allocation-section">
                         <div className="investment-section-header">
                             <h2>Portfolio Allocation</h2>
-                            <span>By invested amount</span>
+                            <span>By invested amount (EUR)</span>
                         </div>
 
                         <div className="investment-allocation-content">
@@ -319,30 +334,46 @@ function Investments() {
 
                                             <td>
                                                 {position.currentUnitPrice !== null
-                                                    ? position.currentUnitPrice.toFixed(2)
+                                                    ? formatCurrency(
+                                                        position.currentUnitPrice,
+                                                        position.currency
+                                                    )
                                                     : '—'}
                                             </td>
 
-                                            <td>{formatCurrency(position.currentValue)}</td>
+                                            <td>
+                                                {formatCurrency(
+                                                    position.currentValue,
+                                                    position.currency
+                                                )}
+                                            </td>
 
-                                            <td>{formatCurrency(position.investedAmount)}</td>
-
-                                            <td className={
-                                                    position.profitPercentage >= 0
-                                                        ? 'positive'
-                                                        : 'negative'
-                                                }>
-                                                {position.profitPercentage >= 0 ? '+' : ''}
-                                                {position.profitPercentage.toFixed(2)}%
+                                            <td>
+                                                {formatCurrency(position.investedAmount)}
                                             </td>
 
                                             <td className={
-                                                    position.profit >= 0
-                                                        ? 'positive'
-                                                        : 'negative'
+                                                    position.profitPercentage === null
+                                                        ? ''
+                                                        : position.profitPercentage >= 0
+                                                            ? 'positive'
+                                                            : 'negative'
                                                 }>
-                                                {position.profit >= 0 ? '+' : ''}
-                                                {formatCurrency(position.profit)}
+                                                {position.profitPercentage !== null
+                                                    ? `${position.profitPercentage >= 0 ? '+' : ''}${position.profitPercentage.toFixed(2)}%`
+                                                    : '—'}
+                                            </td>
+
+                                            <td className={
+                                                    position.profit === null
+                                                        ? ''
+                                                        : position.profit >= 0
+                                                            ? 'positive'
+                                                            : 'negative'
+                                                }>
+                                                {position.profit !== null
+                                                    ? `${position.profit >= 0 ? '+' : ''}${formatCurrency(position.profit)}`
+                                                    : '—'}
                                             </td>
                                         </tr>
                                     );

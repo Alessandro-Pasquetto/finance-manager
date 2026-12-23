@@ -93,6 +93,11 @@ public class TradeService {
                 request.executedAt()
         );
 
+        switch (request.type()) {
+            case BUY -> account.decreaseBalance(transaction.getAmount());
+            case SELL -> account.increaseBalance(transaction.getAmount());
+        }
+
         transaction = transactionRepository.save(transaction);
 
         Trade trade = new Trade(
@@ -128,10 +133,9 @@ public class TradeService {
 
         tradeRepository.delete(trade);
 
-        if (trade.getType() == TradeType.BUY) {
-            account.increaseBalance(transaction.getAmount());
-        } else {
-            account.decreaseBalance(transaction.getAmount());
+        switch (trade.getType()) {
+            case BUY -> account.increaseBalance(transaction.getAmount());
+            case SELL -> account.decreaseBalance(transaction.getAmount());
         }
 
         transactionRepository.delete(transaction);

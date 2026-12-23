@@ -239,6 +239,16 @@
     font-weight: 600;
 }
 
+/* Explicit colors for BUY and SELL totals */
+
+.trades-table td.trades-total.trades-bought {
+    color: var(--danger-color);
+}
+
+.trades-table td.trades-total.trades-sold {
+    color: var(--success-color);
+}
+
 /* Trade Type */
 
 .trade-type {
