@@ -79,11 +79,11 @@ function Investments() {
 
     const portfolio = positions.map(position => {
         const currentUnitPrice = position.currentUnitPrice ?? 0;
-        const currentValue = position.quantity * currentUnitPrice;
+        const positionCurrentValue = position.quantity * currentUnitPrice;
         const isEuro = position.currency === 'EUR';
 
         const profit = isEuro
-            ? currentValue - position.investedAmount
+            ? positionCurrentValue - position.investedAmount
             : null;
 
         const profitPercentage = isEuro && position.investedAmount > 0
@@ -93,7 +93,7 @@ function Investments() {
         return {
             ...position,
             currentUnitPrice,
-            currentValue,
+            currentValue: positionCurrentValue,
             profit,
             profitPercentage
         };
@@ -127,21 +127,37 @@ function Investments() {
         ? (profitLoss / euroTotalInvested) * 100
         : 0;
 
+    // Calculate invested amount and current value for each category.
+
     const categoryData = Object.entries(
         portfolio.reduce((categories, position) => {
             const category = position.category;
 
-            categories[category] =
-                (categories[category] || 0) + position.investedAmount;
+            if (!categories[category]) {
+                categories[category] = {
+                    investedAmount: 0,
+                    currentValue: 0
+                };
+            }
+
+            categories[category].investedAmount += position.investedAmount;
+
+            if (position.currency === 'EUR') {
+                categories[category].currentValue += position.currentValue;
+            }
 
             return categories;
         }, {})
-    ).map(([category, amount]) => ({
+    ).map(([category, values]) => ({
         name: category,
         label: categoryLabels[category] || categoryLabels.OTHER,
-        amount,
+        investedAmount: values.investedAmount,
+        currentValue: values.currentValue,
         percentage: totalInvested > 0
-            ? (amount / totalInvested) * 100
+            ? (values.investedAmount / totalInvested) * 100
+            : 0,
+        currentPercentage: currentValue > 0
+            ? (values.currentValue / currentValue) * 100
             : 0,
         color: categoryColors[category] || categoryColors.OTHER
     }));
@@ -250,67 +266,147 @@ function Investments() {
                     <div className="investment-allocation-section">
                         <div className="investment-section-header">
                             <h2>Portfolio Allocation</h2>
-                            <span>By invested amount (EUR)</span>
+                            <span>Distribution by category</span>
                         </div>
 
-                        <div className="investment-allocation-content">
-                            <div className="investment-pie-chart-container">
-                                <div className="investment-pie-chart">
-                                    {categoryData.length > 0 ? (
-                                        <ResponsiveContainer width="100%" height="100%">
-                                            <PieChart>
-                                                <Pie
-                                                    data={categoryData}
-                                                    dataKey="amount"
-                                                    nameKey="name"
-                                                    cx="50%"
-                                                    cy="50%"
-                                                    innerRadius="62%"
-                                                    outerRadius="100%"
-                                                    stroke="none"
-                                                    isAnimationActive={false}
-                                                >
-                                                    {categoryData.map(category => (
-                                                        <Cell
-                                                            key={category.name}
-                                                            fill={category.color}
-                                                        />
-                                                    ))}
-                                                </Pie>
-                                            </PieChart>
-                                        </ResponsiveContainer>
-                                    ) : (
-                                        <div className="investment-pie-empty" />
-                                    )}
+                        <div className="investment-allocation-grid">
 
-                                    <div className="investment-pie-center">
-                                        <span>Total Invested</span>
-                                        <strong>{formatCurrency(totalInvested)}</strong>
+                            {/* Current Value - Left */}
+
+                            <div className="investment-allocation-panel">
+                                <h3>Current Value</h3>
+
+                                <div className="investment-allocation-content">
+                                    <div className="investment-pie-chart-container">
+                                        <div className="investment-pie-chart">
+                                            {categoryData.length > 0 ? (
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <PieChart>
+                                                        <Pie
+                                                            data={categoryData}
+                                                            dataKey="currentValue"
+                                                            nameKey="name"
+                                                            cx="50%"
+                                                            cy="50%"
+                                                            innerRadius="62%"
+                                                            outerRadius="100%"
+                                                            stroke="none"
+                                                            isAnimationActive={false}
+                                                        >
+                                                            {categoryData.map(category => (
+                                                                <Cell
+                                                                    key={category.name}
+                                                                    fill={category.color}
+                                                                />
+                                                            ))}
+                                                        </Pie>
+                                                    </PieChart>
+                                                </ResponsiveContainer>
+                                            ) : (
+                                                <div className="investment-pie-empty" />
+                                            )}
+
+                                            <div className="investment-pie-center">
+                                                <span>Current Value</span>
+                                                <strong>{formatCurrency(currentValue)}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="investment-category-list">
+                                        {categoryData.map(category => (
+                                            <div
+                                                className="investment-category-item"
+                                                key={category.name}
+                                            >
+                                                <div className="investment-category-name">
+                                                    <span
+                                                        className="investment-category-color"
+                                                        style={{ backgroundColor: category.color }}
+                                                    />
+                                                    <span>{category.label}</span>
+                                                </div>
+
+                                                <div className="investment-category-values">
+                                                    <span>{category.currentPercentage.toFixed(1)}%</span>
+                                                    <strong>
+                                                        {formatCurrency(category.currentValue)}
+                                                    </strong>
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="investment-category-list">
-                                {categoryData.map(category => (
-                                    <div
-                                        className="investment-category-item"
-                                        key={category.name}
-                                    >
-                                        <div className="investment-category-name">
-                                            <span
-                                                className="investment-category-color"
-                                                style={{ backgroundColor: category.color }}
-                                            />
-                                            <span>{category.label}</span>
-                                        </div>
+                            {/* Invested Amount - Right */}
 
-                                        <div className="investment-category-values">
-                                            <span>{category.percentage.toFixed(1)}%</span>
-                                            <strong>{formatCurrency(category.amount)}</strong>
+                            <div className="investment-allocation-panel">
+                                <h3>Invested Amount</h3>
+
+                                <div className="investment-allocation-content">
+                                    <div className="investment-pie-chart-container">
+                                        <div className="investment-pie-chart">
+                                            {categoryData.length > 0 ? (
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <PieChart>
+                                                        <Pie
+                                                            data={categoryData}
+                                                            dataKey="investedAmount"
+                                                            nameKey="name"
+                                                            cx="50%"
+                                                            cy="50%"
+                                                            innerRadius="62%"
+                                                            outerRadius="100%"
+                                                            stroke="none"
+                                                            isAnimationActive={false}
+                                                        >
+                                                            {categoryData.map(category => (
+                                                                <Cell
+                                                                    key={category.name}
+                                                                    fill={category.color}
+                                                                />
+                                                            ))}
+                                                        </Pie>
+                                                    </PieChart>
+                                                </ResponsiveContainer>
+                                            ) : (
+                                                <div className="investment-pie-empty" />
+                                            )}
+
+                                            <div className="investment-pie-center">
+                                                <span>Total Invested</span>
+                                                <strong>{formatCurrency(totalInvested)}</strong>
+                                            </div>
                                         </div>
                                     </div>
-                                ))}
+
+                                    <div className="investment-category-list">
+                                        {categoryData.map(category => (
+                                            <div
+                                                className="investment-category-item"
+                                                key={category.name}
+                                            >
+                                                <div className="investment-category-name">
+                                                    <span
+                                                        className="investment-category-color"
+                                                        style={{ backgroundColor: category.color }}
+                                                    />
+                                                    <span>{category.label}</span>
+                                                </div>
+
+                                                <div className="investment-category-values">
+                                                    <span>{category.percentage.toFixed(1)}%</span>
+                                                    <strong>
+                                                        {formatCurrency(category.investedAmount)}
+                                                    </strong>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
                             </div>
+
                         </div>
                     </div>
 

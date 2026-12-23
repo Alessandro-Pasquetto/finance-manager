@@ -138,9 +138,6 @@ function Accounts() {
                                         />
                                     ))}
                                 </Pie>
-                                <Tooltip
-                                    formatter={(value) => formatCurrency(Number(value))}
-                                />
                             </PieChart>
                         </ResponsiveContainer>
 
