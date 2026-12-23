@@ -128,9 +128,8 @@ function Accounts() {
                                     cy="50%"
                                     outerRadius={85}
                                     innerRadius={48}
-                                    paddingAngle={3}
-                                    label={renderPercentageLabel}
-                                    labelLine={false}
+                                    stroke="none"
+                                    isAnimationActive={false}
                                 >
                                     {accounts.map((account, index) => (
                                         <Cell

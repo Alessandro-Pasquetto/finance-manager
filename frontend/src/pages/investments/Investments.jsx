@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+    PieChart,
+    Pie,
+    Cell,
+    ResponsiveContainer
+} from 'recharts';
 import { accountsService } from '../../services/accountsService';
 import { investmentsService } from '../../services/investmentsService';
 import { positionsService } from '../../services/positionsService';
@@ -134,15 +140,6 @@ function Investments() {
         color: categoryColors[category] || categoryColors.OTHER
     }));
 
-    let currentAngle = 0;
-
-    const pieGradient = categoryData.map(category => {
-        const startAngle = currentAngle;
-        currentAngle += category.percentage * 3.6;
-
-        return `${category.color} ${startAngle}deg ${currentAngle}deg`;
-    }).join(', ');
-
     async function openAddTrade() {
         setLoadingAccounts(true);
         setError('');
@@ -232,16 +229,34 @@ function Investments() {
 
                         <div className="investment-allocation-content">
                             <div className="investment-pie-chart-container">
-                                <div
-                                    className="investment-pie-chart"
-                                    style={{
-                                        background: categoryData.length > 0
-                                            ? `conic-gradient(${pieGradient})`
-                                            : 'var(--border-color)'
-                                    }}
-                                    role="img"
-                                    aria-label="Portfolio allocation by investment category"
-                                >
+                                <div className="investment-pie-chart">
+                                    {categoryData.length > 0 ? (
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <PieChart>
+                                                <Pie
+                                                    data={categoryData}
+                                                    dataKey="amount"
+                                                    nameKey="name"
+                                                    cx="50%"
+                                                    cy="50%"
+                                                    innerRadius="62%"
+                                                    outerRadius="100%"
+                                                    stroke="none"
+                                                    isAnimationActive={false}
+                                                >
+                                                    {categoryData.map(category => (
+                                                        <Cell
+                                                            key={category.name}
+                                                            fill={category.color}
+                                                        />
+                                                    ))}
+                                                </Pie>
+                                            </PieChart>
+                                        </ResponsiveContainer>
+                                    ) : (
+                                        <div className="investment-pie-empty" />
+                                    )}
+
                                     <div className="investment-pie-center">
                                         <span>Total Invested</span>
                                         <strong>{formatCurrency(totalInvested)}</strong>
