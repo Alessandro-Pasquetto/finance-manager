@@ -349,8 +349,8 @@ function Transactions() {
                                     item => item.id === transaction.accountId
                                 )?.name ?? 'Unknown Account';
 
-                                const isDeleting =
-                                    deletingTransactionId === transaction.id;
+                                const isDeleting = deletingTransactionId === transaction.id;
+                                const isTransfer = ['TRANSFER_IN', 'TRANSFER_OUT'].includes(transaction.type);
 
                                 return (
                                     <tr key={transaction.id}>
@@ -377,16 +377,30 @@ function Transactions() {
                                         </td>
                                         <td>{formatDate(transaction.date)}</td>
                                         <td className="transaction-actions">
-                                            <button
-                                                type="button"
-                                                className="delete-transaction-button"
-                                                onClick={() => handleDeleteTransaction(transaction)}
-                                                disabled={deletingTransactionId !== null}
-                                                title={isDeleting ? 'Deleting...' : 'Delete transaction'}
-                                                aria-label={isDeleting ? 'Deleting transaction' : 'Delete transaction'}
-                                            >
-                                                <Trash2 size={17} />
-                                            </button>
+                                            {['INCOME', 'EXPENSE', 'TRANSFER_IN', 'TRANSFER_OUT'].includes(transaction.type) && (
+                                                <button
+                                                    type="button"
+                                                    className="delete-transaction-button"
+                                                    onClick={() => handleDeleteTransaction(transaction)}
+                                                    disabled={deletingTransactionId !== null}
+                                                    title={
+                                                        isDeleting
+                                                            ? 'Deleting...'
+                                                            : isTransfer
+                                                                ? 'Delete transfer'
+                                                                : 'Delete transaction'
+                                                    }
+                                                    aria-label={
+                                                        isDeleting
+                                                            ? 'Deleting...'
+                                                            : isTransfer
+                                                                ? 'Delete transfer'
+                                                                : 'Delete transaction'
+                                                    }
+                                                >
+                                                    <Trash2 size={17} />
+                                                </button>
+                                            )}
                                         </td>
                                     </tr>
                                 );

@@ -99,7 +99,7 @@ public class TransactionService {
         switch (transaction.getType()) {
             case INCOME -> account.decreaseBalance(transaction.getAmount());
             case EXPENSE -> account.increaseBalance(transaction.getAmount());
-            //todo transfer in/out
+            default -> throw new IllegalArgumentException("Cannot delete this transaction type through this endpoint");
         }
 
         transactionRepository.delete(transaction);

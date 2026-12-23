@@ -3,6 +3,7 @@ package io.github.ale.investment;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
 @Table(name = "investments")
@@ -108,5 +109,27 @@ public class Investment {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void update(
+            String name,
+            String isin,
+            String ticker,
+            String exchange,
+            InvestmentCategory category,
+            String currency,
+            BigDecimal currentUnitPrice
+    ) {
+        this.name = name;
+        this.isin = isin;
+        this.ticker = ticker;
+        this.exchange = exchange;
+        this.category = category;
+        this.currency = currency;
+
+        if (!Objects.equals(this.currentUnitPrice, currentUnitPrice)) {
+            this.currentUnitPrice = currentUnitPrice;
+            this.lastPriceUpdate = LocalDateTime.now();
+        }
     }
 }

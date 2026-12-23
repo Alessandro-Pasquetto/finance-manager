@@ -18,17 +18,10 @@ public class InvestmentService {
     }
 
     public List<InvestmentResponse> findAll() {
-        return investmentRepository.findAll()
+        return investmentRepository.findAllByOrderByNameAsc()
                 .stream()
                 .map(InvestmentResponse::from)
                 .toList();
-    }
-
-    public InvestmentResponse findById(Long id) {
-        Investment investment = investmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Investment not found"));
-
-        return InvestmentResponse.from(investment);
     }
 
     @Transactional
@@ -44,6 +37,24 @@ public class InvestmentService {
         );
 
         return InvestmentResponse.from(investmentRepository.save(investment));
+    }
+
+    @Transactional
+    public InvestmentResponse update(Long id, InvestmentRequest request) {
+        Investment investment = investmentRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Investment not found"));
+
+        investment.update(
+                request.name(),
+                request.isin(),
+                request.ticker(),
+                request.exchange(),
+                request.category(),
+                request.currency(),
+                request.currentUnitPrice()
+        );
+
+        return InvestmentResponse.from(investment);
     }
 
     @Transactional

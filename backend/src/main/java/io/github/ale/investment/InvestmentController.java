@@ -19,18 +19,21 @@ public class InvestmentController {
     }
 
     @GetMapping
-    public List<InvestmentResponse> findAll() {
+    public List<InvestmentResponse> getAll() {
         return investmentService.findAll();
-    }
-
-    @GetMapping("/{id}")
-    public InvestmentResponse findById(@PathVariable Long id) {
-        return investmentService.findById(id);
     }
 
     @PostMapping
     public InvestmentResponse create(@Valid @RequestBody InvestmentRequest request) {
         return investmentService.create(request);
+    }
+
+    @PutMapping("/{id}")
+    public InvestmentResponse update(
+            @PathVariable Long id,
+            @Valid @RequestBody InvestmentRequest request
+    ) {
+        return investmentService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
