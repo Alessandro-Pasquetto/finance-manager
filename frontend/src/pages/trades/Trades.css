@@ -231,7 +231,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-.trades-table th:nth-child(n+5) {
+.trades-table th:nth-child(n+5):not(:last-child) {
     text-align: right;
 }
 
@@ -277,6 +277,43 @@
     outline: 2px solid var(--primary-color);
     outline-offset: 3px;
     border-radius: 2px;
+}
+
+/* Actions */
+
+.trades-actions {
+    width: 48px;
+    text-align: center;
+}
+
+.delete-trade-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.delete-trade-button:hover:not(:disabled) {
+    background-color: #fee2e2;
+    color: var(--danger-color);
+}
+
+.delete-trade-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.delete-trade-button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
 }
 
 /* Messages */

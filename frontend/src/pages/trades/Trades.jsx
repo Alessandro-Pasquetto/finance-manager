@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Trash2 } from 'lucide-react';
 import { tradesService } from '../../services/tradesService';
 import './Trades.css';
 
@@ -79,6 +80,7 @@ function Trades() {
     const [trades, setTrades] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [deletingTradeId, setDeletingTradeId] = useState(null);
 
     const [search, setSearch] = useState('');
     const [dateRange, setDateRange] = useState('ALL');
@@ -112,6 +114,29 @@ function Trades() {
             setError('Unable to load trades.');
         } finally {
             setLoading(false);
+        }
+    }
+
+    async function handleDeleteTrade(trade) {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete this ${trade.type.toLowerCase()} trade for "${trade.investmentName}"?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setDeletingTradeId(trade.id);
+            setError('');
+
+            await tradesService.delete(trade.id);
+
+            setTrades(current =>
+                current.filter(item => item.id !== trade.id)
+            );
+        } catch {
+            setError('Unable to delete trade.');
+        } finally {
+            setDeletingTradeId(null);
         }
     }
 
@@ -335,59 +360,77 @@ function Trades() {
                                 <th>Commission</th>
                                 <th>Cost Basis</th>
                                 <th>Total</th>
+                                <th>Actions</th>
                             </tr>
                             </thead>
 
                             <tbody>
-                            {filteredTrades.map(trade => (
-                                <tr key={trade.id}>
-                                    <td className="trades-date">
-                                        {formatDate(trade.date)}
-                                    </td>
+                            {filteredTrades.map(trade => {
+                                const isDeleting = deletingTradeId === trade.id;
 
-                                    <td className="trades-investment-name">
-                                        {trade.investmentName}
-                                    </td>
+                                return (
+                                    <tr key={trade.id}>
+                                        <td className="trades-date">
+                                            {formatDate(trade.date)}
+                                        </td>
 
-                                    <td>
-                                            <span className={`trade-type trade-type-${trade.type.toLowerCase()}`}>
-                                                {trade.type}
-                                            </span>
-                                    </td>
+                                        <td className="trades-investment-name">
+                                            {trade.investmentName}
+                                        </td>
 
-                                    <td>
-                                        <Link
-                                            to={`/accounts/${trade.accountId}`}
-                                            className="trade-account-link"
-                                        >
-                                            {trade.accountName}
-                                        </Link>
-                                    </td>
+                                        <td>
+                                                <span className={`trade-type trade-type-${trade.type.toLowerCase()}`}>
+                                                    {trade.type}
+                                                </span>
+                                        </td>
 
-                                    <td className="trades-numeric">
-                                        {formatQuantity(trade.quantity)}
-                                    </td>
+                                        <td>
+                                            <Link
+                                                to={`/accounts/${trade.accountId}`}
+                                                className="trade-account-link"
+                                            >
+                                                {trade.accountName}
+                                            </Link>
+                                        </td>
 
-                                    <td className="trades-numeric">
-                                        {formatPrice(trade.unitPrice)}
-                                    </td>
+                                        <td className="trades-numeric">
+                                            {formatQuantity(trade.quantity)}
+                                        </td>
 
-                                    <td className="trades-numeric">
-                                        {formatCurrency(trade.commission)}
-                                    </td>
+                                        <td className="trades-numeric">
+                                            {formatPrice(trade.unitPrice)}
+                                        </td>
 
-                                    <td className="trades-numeric">
-                                        {trade.costBasis == null
-                                            ? '—'
-                                            : formatCurrency(trade.costBasis)}
-                                    </td>
+                                        <td className="trades-numeric">
+                                            {formatCurrency(trade.commission)}
+                                        </td>
 
-                                    <td className={`trades-total trades-numeric ${trade.type === 'BUY' ? 'trades-bought' : 'trades-sold'}`}>
-                                        {trade.type === 'BUY' ? '-' : '+'}
-                                        {formatCurrency(trade.total)}
-                                    </td>
-                                </tr>
-                            ))}
+                                        <td className="trades-numeric">
+                                            {trade.costBasis == null
+                                                ? '—'
+                                                : formatCurrency(trade.costBasis)}
+                                        </td>
+
+                                        <td className={`trades-total trades-numeric ${trade.type === 'BUY' ? 'trades-bought' : 'trades-sold'}`}>
+                                            {trade.type === 'BUY' ? '-' : '+'}
+                                            {formatCurrency(trade.total)}
+                                        </td>
+
+                                        <td className="trades-actions">
+                                            <button
+                                                type="button"
+                                                className="delete-trade-button"
+                                                onClick={() => handleDeleteTrade(trade)}
+                                                disabled={deletingTradeId !== null}
+                                                title={isDeleting ? 'Deleting...' : 'Delete trade'}
+                                                aria-label={isDeleting ? 'Deleting trade' : `Delete ${trade.type.toLowerCase()} trade for ${trade.investmentName}`}
+                                            >
+                                                <Trash2 size={17} />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
                             </tbody>
                         </table>
                     </div>

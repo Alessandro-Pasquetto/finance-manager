@@ -64,8 +64,7 @@ public class PositionService {
 
             positionRepository.save(position);
         } else {
-            if (position == null ||
-                    position.getQuantity().compareTo(trade.getQuantity()) < 0) {
+            if (position == null || position.getQuantity().compareTo(trade.getQuantity()) < 0) {
                 throw new IllegalArgumentException("Insufficient investment quantity");
             }
 
@@ -85,5 +84,30 @@ public class PositionService {
         }
 
         return costBasis;
+    }
+
+    @Transactional
+    public void reverseTrade(Trade trade, Account account) {
+        Position position = positionRepository
+                .findByInvestment_IdAndAccount_Id(
+                        trade.getInvestment().getId(),
+                        account.getId()
+                )
+                .orElseThrow(() -> new IllegalStateException("Position not found"));
+
+        if (trade.getType() == TradeType.BUY) {
+            BigDecimal investedAmount = trade.getUnitPrice()
+                    .multiply(trade.getQuantity())
+                    .add(trade.getCommission());
+
+            if (position.getQuantity().compareTo(trade.getQuantity()) == 0) {
+                positionRepository.delete(position);
+            } else {
+                position.subtractQuantityAndInvestedAmount(trade.getQuantity(), investedAmount);
+            }
+
+        } else {
+            position.addQuantityAndInvestedAmount(trade.getQuantity(), trade.getCostBasis());
+        }
     }
 }

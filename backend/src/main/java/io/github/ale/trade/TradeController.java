@@ -27,4 +27,10 @@ public class TradeController {
     public TradeResponse create(@Valid @RequestBody TradeRequest request) {
         return tradeService.create(request);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        tradeService.delete(id);
+    }
 }

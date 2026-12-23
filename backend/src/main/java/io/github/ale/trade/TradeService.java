@@ -112,4 +112,28 @@ public class TradeService {
 
         return TradeResponse.from(trade);
     }
+
+    @Transactional
+    public void delete(Long id) {
+        Long userId = authenticatedUserService.getAuthenticatedUser().getId();
+
+        Trade trade = tradeRepository
+                .findByIdAndTransaction_Account_User_Id(id, userId)
+                .orElseThrow(() -> new IllegalArgumentException("Trade not found"));
+
+        Transaction transaction = trade.getTransaction();
+        Account account = transaction.getAccount();
+
+        positionService.reverseTrade(trade, account);
+
+        tradeRepository.delete(trade);
+
+        if (trade.getType() == TradeType.BUY) {
+            account.increaseBalance(transaction.getAmount());
+        } else {
+            account.decreaseBalance(transaction.getAmount());
+        }
+
+        transactionRepository.delete(transaction);
+    }
 }
