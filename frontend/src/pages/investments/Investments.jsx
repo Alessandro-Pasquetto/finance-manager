@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+    Landmark,
+    Wallet,
+    TrendingUp
+} from 'lucide-react';
+import {
     PieChart,
     Pie,
     Cell,
     ResponsiveContainer
 } from 'recharts';
+
 import { accountsService } from '../../services/accountsService';
 import { investmentsService } from '../../services/investmentsService';
 import { positionsService } from '../../services/positionsService';
@@ -197,17 +203,37 @@ function Investments() {
                 <>
                     <div className="investment-summary">
                         <div className="investment-summary-card">
-                            <span>Current Value (EUR positions)</span>
+                            <div className="investment-summary-card-top">
+                                <span>Current Value (EUR positions)</span>
+
+                                <div className="investment-summary-icon current-value-icon">
+                                    <Landmark size={20} strokeWidth={2} />
+                                </div>
+                            </div>
+
                             <h2>{formatCurrency(currentValue)}</h2>
                         </div>
 
                         <div className="investment-summary-card">
-                            <span>Total Invested</span>
+                            <div className="investment-summary-card-top">
+                                <span>Total Invested</span>
+
+                                <div className="investment-summary-icon invested-icon">
+                                    <Wallet size={20} strokeWidth={2} />
+                                </div>
+                            </div>
+
                             <h2>{formatCurrency(totalInvested)}</h2>
                         </div>
 
                         <div className="investment-summary-card">
-                            <span>Profit / Loss (EUR positions)</span>
+                            <div className="investment-summary-card-top">
+                                <span>Profit / Loss (EUR positions)</span>
+
+                                <div className="investment-summary-icon profit-icon">
+                                    <TrendingUp size={20} strokeWidth={2} />
+                                </div>
+                            </div>
 
                             <h2 className={profitLoss >= 0 ? 'positive' : 'negative'}>
                                 {profitLoss >= 0 ? '+' : ''}

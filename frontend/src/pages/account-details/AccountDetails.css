@@ -45,11 +45,19 @@
 
 /* Balance */
 .account-balance-card {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 24px;
     padding: 28px;
     margin-bottom: 24px;
     border: 1px solid var(--border-color);
     border-radius: 14px;
     background: var(--card-background);
+}
+
+.balance-info {
+    min-width: 0;
 }
 
 .balance-card-label {
@@ -64,13 +72,40 @@
     letter-spacing: -1px;
 }
 
-.balance-card-footer {
+.balance-detail {
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.balance-iban {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    margin-top: 20px;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.balance-iban .balance-detail {
+    overflow-wrap: anywhere;
+}
+
+.copy-iban-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 6px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
     color: var(--text-secondary);
-    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.copy-iban-button:hover {
+    background: var(--background-secondary);
+    color: var(--primary-color);
 }
 
 /* Chart */
@@ -359,6 +394,21 @@
     }
 }
 
+@media (max-width: 900px) {
+    .account-balance-card {
+        gap: 16px;
+        padding: 22px;
+    }
+
+    .account-current-balance {
+        font-size: 30px;
+    }
+
+    .balance-detail {
+        font-size: 13px;
+    }
+}
+
 @media (max-width: 700px) {
     .account-details-page {
         padding: 0 18px;
@@ -367,6 +417,19 @@
     .account-section-header {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .account-balance-card {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .account-current-balance {
+        font-size: 30px;
+    }
+
+    .balance-detail {
+        font-size: 15px;
     }
 
     .account-stats {

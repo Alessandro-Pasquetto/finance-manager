@@ -24,6 +24,12 @@
     margin: 0 0 8px;
 }
 
+.trades-header p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
 .trades-back-button {
     display: block;
     background: none;
@@ -58,9 +64,36 @@
     border-radius: 12px;
 }
 
+.trades-summary-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
 .trades-summary-label {
     font-size: 14px;
     color: var(--text-secondary);
+}
+
+.trades-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 9px;
+}
+
+.trades-summary-icon.bought-icon {
+    color: #dc5555;
+    background-color: rgba(220, 85, 85, 0.12);
+}
+
+.trades-summary-icon.sold-icon {
+    color: #16a36a;
+    background-color: rgba(22, 163, 106, 0.12);
 }
 
 .trades-summary-value {
@@ -76,6 +109,12 @@
 
 .trades-sold {
     color: var(--success-color);
+}
+
+.trades-summary-description {
+    margin: -16px 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
 }
 
 /* Trades Section */
@@ -238,8 +277,6 @@
 .trades-total {
     font-weight: 600;
 }
-
-/* Explicit colors for BUY and SELL totals */
 
 .trades-table td.trades-total.trades-bought {
     color: var(--danger-color);

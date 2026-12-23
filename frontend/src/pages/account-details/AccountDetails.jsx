@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Copy, Check } from 'lucide-react';
 import { accountsService } from '../../services/accountsService';
 import { transactionsService } from '../../services/transactionsService';
 import './AccountDetails.css';
@@ -244,6 +245,20 @@ function AccountDetails() {
     const [period, setPeriod] = useState('6');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [ibanCopied, setIbanCopied] = useState(false);
+
+    async function handleCopyIban() {
+        try {
+            await navigator.clipboard.writeText(account.iban);
+            setIbanCopied(true);
+
+            setTimeout(() => {
+                setIbanCopied(false);
+            }, 2000);
+        } catch (error) {
+            console.error('Unable to copy IBAN:', error);
+        }
+    }
 
     useEffect(() => {
         let ignore = false;
@@ -351,17 +366,49 @@ function AccountDetails() {
             </div>
 
             <section className="account-balance-card">
-                <div className="balance-card-label">
-                    Current Balance
+                <div className="balance-info">
+                    <div className="balance-card-label">
+                        Current Balance
+                    </div>
+                    <div className="account-current-balance">
+                        {formatCurrency(account.balance)}
+                    </div>
                 </div>
-                <div className="account-current-balance">
-                    {formatCurrency(account.balance)}
+
+                <div className="balance-info">
+                    <div className="balance-card-label">
+                        Bank
+                    </div>
+                    <div className="balance-detail">
+                        {account.bank || 'Not specified'}
+                    </div>
                 </div>
-                <div className="balance-card-footer">
-                    <span>{account.bank || 'Bank not specified'}</span>
-                    {account.iban && (
-                        <span>{account.iban}</span>
-                    )}
+
+                <div className="balance-info">
+                    <div className="balance-card-label">
+                        IBAN
+                    </div>
+
+                    <div className="balance-iban">
+                        <span className="balance-detail">
+                            {account.iban || 'Not specified'}
+                        </span>
+
+                        {account.iban && (
+                            <button
+                                type="button"
+                                className="copy-iban-button"
+                                onClick={handleCopyIban}
+                                title="Copy IBAN"
+                                aria-label="Copy IBAN"
+                            >
+                                {ibanCopied
+                                    ? <Check size={16} />
+                                    : <Copy size={16} />
+                                }
+                            </button>
+                        )}
+                    </div>
                 </div>
             </section>
 

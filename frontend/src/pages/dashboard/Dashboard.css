@@ -1,133 +1,270 @@
 .dashboard-page {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 28px;
     width: 90%;
     max-width: 1600px;
     margin: 0 auto;
-    padding: 0 30px;
+    padding: 0 30px 30px;
 }
 
-/* Dashboard header */
+/* Header */
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .dashboard-header h1 {
     font-size: 28px;
-    font-weight: 600;
+    font-weight: 650;
     color: var(--text-primary);
     margin: 0;
 }
 
-/* Dashboard summary */
+.dashboard-header p {
+    margin: 7px 0 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* Dashboard sections */
+
+.dashboard-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.dashboard-section-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Summary cards */
+
 .dashboard-summary {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    gap: 16px;
+}
+
+.dashboard-financial-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dashboard-monthly-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .dashboard-page .summary-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 20px;
     background-color: var(--card-background);
-    padding: 24px;
-    border-radius: 12px;
     border: 1px solid var(--border-color);
-}
-
-.dashboard-page .summary-card h3 {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    margin: 0 0 12px;
-}
-
-.dashboard-page .summary-card p {
-    font-size: 24px;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin: 0;
-}
-
-/* Clickable summary card */
-.summary-card-link {
-    display: block;
+    border-radius: 12px;
     text-decoration: none;
-    cursor: pointer;
     transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.summary-card-link:hover {
+.summary-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.summary-card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.summary-card-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+
+.summary-card-icon.assets-card {
+    color: #2563eb;
+    background-color: rgba(37, 99, 235, 0.12);
+}
+
+.summary-card-icon.balance-card {
+    color: #0d9488;
+    background-color: rgba(13, 148, 136, 0.12);
+}
+
+.summary-card-icon.investments-card {
+    color: #8b5cf6;
+    background-color: rgba(139, 92, 246, 0.12);
+}
+
+.summary-card-icon.income-card {
+    color: #16a34a;
+    background-color: rgba(22, 163, 74, 0.12);
+}
+
+.summary-card-icon.expenses-card {
+    color: #ea580c;
+    background-color: rgba(234, 88, 12, 0.12);
+}
+
+.dashboard-page .summary-card-value {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(18px, 1.5vw, 23px);
+    font-weight: 650;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
+}
+
+/* Clickable card */
+
+.dashboard-page .summary-card-link:hover {
     border-color: var(--primary-color);
     transform: translateY(-2px);
 }
 
-.summary-card-link:focus-visible {
+.dashboard-page .summary-card-link:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: 3px;
 }
 
-/* Dashboard error */
+/* Error */
+
 .dashboard-error {
     color: var(--error-color, #dc2626);
     margin: 0;
+    font-size: 14px;
 }
 
-/* Income vs Expenses chart */
+/* Chart */
+
 .dashboard-chart {
     background-color: var(--card-background);
     padding: 24px;
-    border-radius: 12px;
     border: 1px solid var(--border-color);
+    border-radius: 12px;
 }
 
 .chart-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 24px;
+    gap: 16px;
+    margin-bottom: 20px;
 }
 
 .chart-header h2 {
+    margin: 0;
+    color: var(--text-primary);
     font-size: 18px;
     font-weight: 600;
-    color: var(--text-primary);
-    margin: 0;
 }
 
-.chart-header span {
-    font-size: 13px;
+.chart-header p {
+    margin: 6px 0 0;
     color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.chart-period {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
 }
 
 .chart-container {
     width: 100%;
-    height: 300px;
+    height: 340px;
 }
 
-/* Responsive layout */
-@media (max-width: 1100px) {
+.chart-placeholder {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
     .dashboard-page {
         width: 100%;
-        padding: 0 30px;
-    }
-
-    .dashboard-summary {
-        grid-template-columns: repeat(2, 1fr);
+        padding: 0 24px 24px;
     }
 }
 
 @media (max-width: 600px) {
-    .dashboard-summary {
-        grid-template-columns: 1fr;
+    .dashboard-page {
+        gap: 20px;
+        padding: 0 16px 20px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 24px;
+    }
+
+    .dashboard-section-title {
+        font-size: 16px;
+    }
+
+    .dashboard-financial-summary,
+    .dashboard-monthly-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .dashboard-page .summary-card {
+        padding: 16px;
+        gap: 18px;
+    }
+
+    .summary-card-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .dashboard-page .summary-card-value {
+        font-size: 18px;
     }
 
     .dashboard-chart {
-        padding: 16px;
+        padding: 18px 12px;
     }
 
     .chart-header {
-        flex-direction: column;
         align-items: flex-start;
-        gap: 8px;
+        flex-direction: column;
+        gap: 12px;
     }
 
     .chart-container {
-        height: 260px;
+        height: 300px;
+    }
+}
+
+@media (max-width: 380px) {
+    .dashboard-financial-summary,
+    .dashboard-monthly-summary {
+        grid-template-columns: 1fr;
     }
 }

@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
+import {
+    Trash2,
+    ArrowDownLeft,
+    ArrowUpRight
+} from 'lucide-react';
 import { tradesService } from '../../services/tradesService';
 import './Trades.css';
 
@@ -229,24 +233,43 @@ function Trades() {
                     </button>
 
                     <h1>Trades</h1>
+                    <p>Manage and track your investment trades.</p>
                 </div>
             </div>
 
             <div className="trades-summary">
                 <div className="trades-summary-card">
-                    <span className="trades-summary-label">Total Bought</span>
+                    <div className="trades-summary-heading">
+                        <span className="trades-summary-label">Total Bought</span>
+
+                        <div className="trades-summary-icon bought-icon">
+                            <ArrowDownLeft size={20} strokeWidth={2} />
+                        </div>
+                    </div>
+
                     <span className="trades-summary-value trades-bought">
                         {formatCurrency(totalBought)}
                     </span>
                 </div>
 
                 <div className="trades-summary-card">
-                    <span className="trades-summary-label">Total Sold</span>
+                    <div className="trades-summary-heading">
+                        <span className="trades-summary-label">Total Sold</span>
+
+                        <div className="trades-summary-icon sold-icon">
+                            <ArrowUpRight size={20} strokeWidth={2} />
+                        </div>
+                    </div>
+
                     <span className="trades-summary-value trades-sold">
                         {formatCurrency(totalSold)}
                     </span>
                 </div>
             </div>
+
+            <p className="trades-summary-description">
+                Summary based on the trades matching the filters below.
+            </p>
 
             <div className="trades-section">
                 <div className="trades-section-header">

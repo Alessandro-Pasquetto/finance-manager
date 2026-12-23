@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
+import {
+    Trash2,
+    ArrowDownLeft,
+    ArrowUpRight
+} from 'lucide-react';
+
 import { accountsService } from '../../services/accountsService';
 import { transactionsService } from '../../services/transactionsService';
 import { transfersService } from '../../services/transfersService';
@@ -241,6 +246,7 @@ function Transactions() {
                     <h1>Transactions</h1>
                     <p>Manage and track your financial transactions.</p>
                 </div>
+
                 <button
                     className="add-transaction-button"
                     onClick={() => setShowAddTransaction(true)}
@@ -252,18 +258,37 @@ function Transactions() {
 
             <div className="transactions-summary">
                 <div className="summary-card">
-                    <span>Money In</span>
+                    <div className="summary-card-heading">
+                        <span>Money In</span>
+
+                        <div className="transactions-summary-icon income-icon">
+                            <ArrowDownLeft size={20} strokeWidth={2} />
+                        </div>
+                    </div>
+
                     <h2 className="income-amount">
                         {formatCurrency(totalMoneyIn)}
                     </h2>
                 </div>
+
                 <div className="summary-card">
-                    <span>Money Out</span>
+                    <div className="summary-card-heading">
+                        <span>Money Out</span>
+
+                        <div className="transactions-summary-icon expense-icon">
+                            <ArrowUpRight size={20} strokeWidth={2} />
+                        </div>
+                    </div>
+
                     <h2 className="expense-amount">
                         {formatCurrency(totalMoneyOut)}
                     </h2>
                 </div>
             </div>
+
+            <p className="transactions-summary-description">
+                Summary based on the transactions matching the filters below.
+            </p>
 
             <section className="transactions-section">
                 <div className="transactions-section-header">
@@ -342,6 +367,7 @@ function Transactions() {
                             <th></th>
                         </tr>
                         </thead>
+
                         <tbody>
                         {filteredTransactions.length > 0 ? (
                             filteredTransactions.map(transaction => {
@@ -358,15 +384,19 @@ function Transactions() {
                                             {positiveTypes.includes(transaction.type) ? '+' : '-'}
                                             {formatCurrency(Number(transaction.amount))}
                                         </td>
+
                                         <td className="transaction-description">
                                             {transaction.description}
                                         </td>
+
                                         <td>
                                                 <span className={`transaction-type ${transaction.type.toLowerCase()}`}>
                                                     {formatTransactionType(transaction.type)}
                                                 </span>
                                         </td>
+
                                         <td>{transaction.category}</td>
+
                                         <td>
                                             <Link
                                                 to={`/accounts/${transaction.accountId}`}
@@ -375,7 +405,9 @@ function Transactions() {
                                                 {accountName}
                                             </Link>
                                         </td>
+
                                         <td>{formatDate(transaction.date)}</td>
+
                                         <td className="transaction-actions">
                                             {['INCOME', 'EXPENSE', 'TRANSFER_IN', 'TRANSFER_OUT'].includes(transaction.type) && (
                                                 <button
