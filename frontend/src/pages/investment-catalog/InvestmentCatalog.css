@@ -39,7 +39,7 @@
 .investment-catalog-add-button {
     padding: 10px 16px;
     border: 1px solid var(--primary-color);
-    border-radius: 6px;
+    border-radius: 8px;
     background-color: var(--primary-color);
     color: white;
     font-size: 14px;
@@ -62,7 +62,7 @@
     padding: 24px;
     background-color: var(--card-background);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 12px;
 }
 
 .investment-catalog-section-header {
@@ -230,7 +230,7 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(0, 0, 0, 0.55);
+    background: rgba(15, 23, 42, 0.5);
     animation: investment-modal-fade-in 0.2s ease;
 }
 
@@ -239,7 +239,7 @@
     max-width: 700px;
     max-height: 90vh;
     overflow-y: auto;
-    border-radius: 8px;
+    border-radius: 12px;
     background-color: var(--card-background);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
     animation: investment-modal-slide-in 0.2s ease;

@@ -30,6 +30,29 @@
     margin: 0;
 }
 
+.transactions-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.scheduled-transactions-button {
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    background-color: var(--card-background);
+    color: var(--text-primary);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.scheduled-transactions-button:hover {
+    background-color: var(--background-secondary);
+}
+
 .add-transaction-button {
     display: flex;
     align-items: center;
@@ -413,6 +436,11 @@
     .transactions-header {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .transactions-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
     }
 
     .transactions-summary {

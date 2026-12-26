@@ -32,7 +32,7 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
-    public List<TransactionResponse> getTransactions() {
+    public List<TransactionResponse> getAll() {
         User user = authenticatedUserService.getAuthenticatedUser();
 
         return transactionRepository
@@ -43,7 +43,7 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
-    public List<TransactionResponse> getAccountTransactions(Long accountId) {
+    public List<TransactionResponse> getByAccount(Long accountId) {
         User user = authenticatedUserService.getAuthenticatedUser();
 
         Account account = getAccount(accountId, user.getId());
@@ -56,7 +56,7 @@ public class TransactionService {
     }
 
     @Transactional
-    public TransactionResponse createTransaction(
+    public TransactionResponse create(
             Long accountId,
             TransactionRequest request
     ) {
@@ -84,7 +84,7 @@ public class TransactionService {
     }
 
     @Transactional
-    public void deleteTransaction(Long transactionId) {
+    public void delete(Long transactionId) {
         User user = authenticatedUserService.getAuthenticatedUser();
 
         Transaction transaction = transactionRepository
@@ -99,7 +99,9 @@ public class TransactionService {
         switch (transaction.getType()) {
             case INCOME -> account.decreaseBalance(transaction.getAmount());
             case EXPENSE -> account.increaseBalance(transaction.getAmount());
-            default -> throw new IllegalArgumentException("Cannot delete this transaction type through this endpoint");
+            default -> throw new IllegalArgumentException(
+                    "Cannot delete this transaction type through this endpoint"
+            );
         }
 
         transactionRepository.delete(transaction);

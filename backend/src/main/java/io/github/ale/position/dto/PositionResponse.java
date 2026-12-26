@@ -13,6 +13,7 @@ public record PositionResponse(
         BigDecimal investedAmount,
         BigDecimal currentUnitPrice
 ) {
+
     public static PositionResponse from(Position position) {
         return new PositionResponse(
                 position.getId(),

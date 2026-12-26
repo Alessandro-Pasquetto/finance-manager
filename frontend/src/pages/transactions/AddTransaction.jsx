@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { transactionsService } from '../../services/transactionsService';
-import { transfersService } from '../../services/transfersService';
 import './AddTransaction.css';
 
 const currencyFormatter = new Intl.NumberFormat('en-IE', {
@@ -8,26 +6,24 @@ const currencyFormatter = new Intl.NumberFormat('en-IE', {
     currency: 'EUR'
 });
 
-function AddTransaction({ accounts, onCancel, onSuccess }) {
+function AddTransaction({ accounts, onCancel, onSave, loading, error }) {
     const [formData, setFormData] = useState({
         accountId: '',
-        beneficiaryAccountId: '',
+        destinationAccountId: '',
         amount: '',
         type: 'EXPENSE',
         description: '',
         category: '',
         date: new Date().toISOString().slice(0, 10)
     });
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
 
     const isTransfer = formData.type === 'TRANSFER';
 
     const availableAccounts = accounts.filter(
-        account => String(account.id) !== formData.beneficiaryAccountId
+        account => String(account.id) !== formData.destinationAccountId
     );
 
-    const availableBeneficiaryAccounts = accounts.filter(
+    const availableDestinationAccounts = accounts.filter(
         account => String(account.id) !== formData.accountId
     );
 
@@ -41,63 +37,27 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
         setFormData(previous => ({
             ...previous,
             [name]: value,
-            ...(name === 'accountId' && value === previous.beneficiaryAccountId
-                ? { beneficiaryAccountId: '' }
+            ...(name === 'accountId' && value === previous.destinationAccountId
+                ? { destinationAccountId: '' }
                 : {}),
-            ...(name === 'beneficiaryAccountId' && value === previous.accountId
+            ...(name === 'destinationAccountId' && value === previous.accountId
                 ? { accountId: '' }
                 : {})
         }));
     }
 
-    async function handleSubmit(event) {
+    function handleSubmit(event) {
         event.preventDefault();
-        setError('');
 
         if (!formData.accountId) {
-            setError('Please select an account.');
             return;
         }
 
-        if (isTransfer && !formData.beneficiaryAccountId) {
-            setError('Please select a beneficiary account.');
+        if (isTransfer && !formData.destinationAccountId) {
             return;
         }
 
-        try {
-            setLoading(true);
-
-            let createdTransactions;
-
-            if (isTransfer) {
-                const transferRequest = {
-                    sourceAccountId: Number(formData.accountId),
-                    beneficiaryAccountId: Number(formData.beneficiaryAccountId),
-                    amount: Number(formData.amount),
-                    description: formData.description,
-                    date: formData.date
-                };
-
-                createdTransactions = await transfersService.create(transferRequest);
-            } else {
-                createdTransactions = await transactionsService.create(
-                    Number(formData.accountId),
-                    {
-                        amount: Number(formData.amount),
-                        type: formData.type,
-                        description: formData.description,
-                        category: formData.category,
-                        date: formData.date
-                    }
-                );
-            }
-
-            await onSuccess(createdTransactions);
-        } catch (error) {
-            setError(error.message || 'Unable to create transaction.');
-        } finally {
-            setLoading(false);
-        }
+        onSave(formData);
     }
 
     return (
@@ -120,12 +80,14 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
                                 value={formData.type}
                                 onChange={handleChange}
                                 required
+                                disabled={loading}
                             >
                                 <option value="EXPENSE">Expense</option>
                                 <option value="INCOME">Income</option>
                                 <option value="TRANSFER">Transfer</option>
                             </select>
                         </div>
+
                         <div className="transaction-form-group">
                             <label htmlFor="amount">Amount (€)</label>
                             <input
@@ -138,6 +100,7 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
                                 value={formData.amount}
                                 onChange={handleChange}
                                 required
+                                disabled={loading}
                             />
                         </div>
                     </div>
@@ -150,6 +113,7 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
                             value={formData.accountId}
                             onChange={handleChange}
                             required
+                            disabled={loading}
                         >
                             <option value="">Select an account</option>
                             {availableAccounts.map(account => (
@@ -162,16 +126,17 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
 
                     {isTransfer && (
                         <div className="transaction-form-group">
-                            <label htmlFor="beneficiaryAccountId">Beneficiary Account</label>
+                            <label htmlFor="destinationAccountId">Destination Account</label>
                             <select
-                                id="beneficiaryAccountId"
-                                name="beneficiaryAccountId"
-                                value={formData.beneficiaryAccountId}
+                                id="destinationAccountId"
+                                name="destinationAccountId"
+                                value={formData.destinationAccountId}
                                 onChange={handleChange}
                                 required
+                                disabled={loading}
                             >
-                                <option value="">Select a beneficiary account</option>
-                                {availableBeneficiaryAccounts.map(account => (
+                                <option value="">Select a destination account</option>
+                                {availableDestinationAccounts.map(account => (
                                     <option key={account.id} value={account.id}>
                                         {account.name} ({formatCurrency(account.balance)})
                                     </option>
@@ -192,6 +157,7 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
                                 value={formData.category}
                                 onChange={handleChange}
                                 required
+                                disabled={loading}
                             />
                         </div>
                     )}
@@ -207,6 +173,7 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
                             value={formData.description}
                             onChange={handleChange}
                             required
+                            disabled={loading}
                         />
                     </div>
 
@@ -219,10 +186,13 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
                             value={formData.date}
                             onChange={handleChange}
                             required
+                            disabled={loading}
                         />
                     </div>
 
-                    {error && <p className="transaction-form-error">{error}</p>}
+                    {error && (
+                        <p className="transaction-form-error">{error}</p>
+                    )}
 
                     <div className="transaction-modal-actions">
                         <button
@@ -233,6 +203,7 @@ function AddTransaction({ accounts, onCancel, onSuccess }) {
                         >
                             Cancel
                         </button>
+
                         <button
                             type="submit"
                             className="transaction-submit-button"

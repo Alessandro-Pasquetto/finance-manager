@@ -50,11 +50,15 @@ function formatDate(value) {
 
 function InvestmentCatalog() {
     const navigate = useNavigate();
+
     const [investments, setInvestments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [selectedInvestment, setSelectedInvestment] = useState(null);
+    const [savingInvestment, setSavingInvestment] = useState(false);
+    const [saveError, setSaveError] = useState('');
 
     useEffect(() => {
         loadInvestments();
@@ -74,9 +78,48 @@ function InvestmentCatalog() {
         }
     }
 
-    async function handleSaveSuccess() {
-        closeForm();
-        await loadInvestments();
+    async function handleSaveInvestment(investmentData) {
+        try {
+            setSaveError('');
+            setSavingInvestment(true);
+
+            let savedInvestment;
+
+            if (selectedInvestment) {
+                savedInvestment = await investmentsService.update(
+                    selectedInvestment.id,
+                    investmentData
+                );
+            } else {
+                savedInvestment = await investmentsService.create(
+                    investmentData
+                );
+            }
+
+            setInvestments(current => {
+                if (selectedInvestment) {
+                    return current.map(investment =>
+                        investment.id === savedInvestment.id
+                            ? savedInvestment
+                            : investment
+                    );
+                }
+
+                return [...current, savedInvestment];
+            });
+
+            setIsFormOpen(false);
+            setSelectedInvestment(null);
+            setSaveError('');
+        } catch (error) {
+            setSaveError(error.message || (
+                selectedInvestment
+                    ? 'Unable to update investment.'
+                    : 'Unable to create investment.'
+            ));
+        } finally {
+            setSavingInvestment(false);
+        }
     }
 
     async function handleDelete(investment) {
@@ -100,17 +143,20 @@ function InvestmentCatalog() {
 
     function openCreateModal() {
         setSelectedInvestment(null);
+        setSaveError('');
         setIsFormOpen(true);
     }
 
     function openModifyModal(investment) {
         setSelectedInvestment(investment);
+        setSaveError('');
         setIsFormOpen(true);
     }
 
     function closeForm() {
         setIsFormOpen(false);
         setSelectedInvestment(null);
+        setSaveError('');
     }
 
     return (
@@ -124,8 +170,10 @@ function InvestmentCatalog() {
                     >
                         ← Back to Investments
                     </button>
+
                     <h1>Investment Catalog</h1>
                 </div>
+
                 <button
                     className="investment-catalog-add-button"
                     onClick={openCreateModal}
@@ -173,6 +221,7 @@ function InvestmentCatalog() {
                                 <th className="investment-catalog-actions-column"></th>
                             </tr>
                             </thead>
+
                             <tbody>
                             {investments.map(investment => {
                                 const categoryColor =
@@ -183,27 +232,33 @@ function InvestmentCatalog() {
                                         <td className="investment-catalog-name">
                                             {investment.name}
                                         </td>
+
                                         <td>{investment.isin || '—'}</td>
                                         <td>{investment.ticker || '—'}</td>
                                         <td>{investment.exchange || '—'}</td>
+
                                         <td>
-                                            <span
-                                                className="investment-catalog-category"
-                                                style={{
-                                                    backgroundColor: `color-mix(in srgb, ${categoryColor} 12%, transparent)`,
-                                                    color: categoryColor
-                                                }}
-                                            >
-                                                {categoryLabels[investment.category] || investment.category}
-                                            </span>
+                                                <span
+                                                    className="investment-catalog-category"
+                                                    style={{
+                                                        backgroundColor: `color-mix(in srgb, ${categoryColor} 12%, transparent)`,
+                                                        color: categoryColor
+                                                    }}
+                                                >
+                                                    {categoryLabels[investment.category] || investment.category}
+                                                </span>
                                         </td>
+
                                         <td>{investment.currency}</td>
+
                                         <td className="investment-catalog-price">
                                             {formatPrice(investment.currentUnitPrice)}
                                         </td>
+
                                         <td className="investment-catalog-date">
                                             {formatDate(investment.lastPriceUpdate)}
                                         </td>
+
                                         <td className="investment-catalog-actions">
                                             <button
                                                 type="button"
@@ -214,6 +269,7 @@ function InvestmentCatalog() {
                                             >
                                                 <Pencil size={17} />
                                             </button>
+
                                             <button
                                                 type="button"
                                                 className="investment-catalog-delete-button"
@@ -242,8 +298,10 @@ function InvestmentCatalog() {
                         <InvestmentForm
                             key={selectedInvestment?.id ?? 'new'}
                             investment={selectedInvestment}
-                            onSuccess={handleSaveSuccess}
+                            onSave={handleSaveInvestment}
                             onCancel={closeForm}
+                            loading={savingInvestment}
+                            error={saveError}
                         />
                     </div>
                 </div>

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { tradesService } from '../../services/tradesService';
 import InvestmentSelect from '../investments/InvestmentSelect';
 import './AddTrade.css';
 
@@ -21,7 +20,14 @@ function getToday() {
         .slice(0, 10);
 }
 
-function AddTrade({ investments, accounts, onCancel, onSuccess }) {
+function AddTrade({
+                      investments,
+                      accounts,
+                      onCancel,
+                      onSave,
+                      loading,
+                      error
+                  }) {
     const [formData, setFormData] = useState({
         type: 'BUY',
         investmentId: '',
@@ -32,8 +38,7 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
         executedAt: getToday()
     });
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [validationError, setValidationError] = useState('');
 
     const quantity = Number(formData.quantity) || 0;
     const unitPrice = Number(formData.unitPrice) || 0;
@@ -52,7 +57,7 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
             [name]: value
         }));
 
-        setError('');
+        setValidationError('');
     }
 
     function handleInvestmentChange(value) {
@@ -61,34 +66,31 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
             investmentId: value
         }));
 
-        setError('');
+        setValidationError('');
     }
 
-    async function handleSubmit(event) {
+    function handleSubmit(event) {
         event.preventDefault();
 
         if (!formData.investmentId || !formData.accountId) {
-            setError('Please select an investment and a bank account.');
+            setValidationError('Please select an investment and a bank account.');
             return;
         }
 
         if (quantity <= 0 || unitPrice <= 0) {
-            setError('Quantity and unit price must be greater than zero.');
+            setValidationError('Quantity and unit price must be greater than zero.');
             return;
         }
 
         if (commission < 0) {
-            setError('Commission cannot be negative.');
+            setValidationError('Commission cannot be negative.');
             return;
         }
 
         if (formData.type === 'SELL' && commission >= subtotal) {
-            setError('Commission must be lower than the sale amount.');
+            setValidationError('Commission must be lower than the sale amount.');
             return;
         }
-
-        setLoading(true);
-        setError('');
 
         const tradeData = {
             type: formData.type,
@@ -100,14 +102,7 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
             executedAt: formData.executedAt
         };
 
-        try {
-            await tradesService.create(tradeData);
-            await onSuccess();
-        } catch (error) {
-            setError(error.message || 'An error occurred while saving the trade.');
-        } finally {
-            setLoading(false);
-        }
+        onSave(tradeData);
     }
 
     return (
@@ -245,8 +240,10 @@ function AddTrade({ investments, accounts, onCancel, onSuccess }) {
                         </div>
                     </div>
 
-                    {error && (
-                        <p className="trade-form-error">{error}</p>
+                    {(validationError || error) && (
+                        <p className="trade-form-error">
+                            {validationError || error}
+                        </p>
                     )}
 
                     <div className="trade-form-actions">

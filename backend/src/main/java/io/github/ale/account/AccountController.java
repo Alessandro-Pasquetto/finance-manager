@@ -19,26 +19,26 @@ public class AccountController {
     }
 
     @GetMapping
-    public List<AccountResponse> getAccounts() {
-        return accountService.getAccounts();
+    public List<AccountResponse> getAll() {
+        return accountService.getAll();
     }
 
     @GetMapping("/{accountId}")
-    public AccountResponse getAccount(@PathVariable Long accountId) {
-        return accountService.getAccount(accountId);
+    public AccountResponse getById(@PathVariable Long accountId) {
+        return accountService.getById(accountId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AccountResponse createAccount(
+    public AccountResponse create(
             @Valid @RequestBody CreateAccountRequest request
     ) {
-        return accountService.createAccount(request);
+        return accountService.create(request);
     }
 
     @DeleteMapping("/{accountId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteAccount(@PathVariable Long accountId) {
-        accountService.deleteAccount(accountId);
+    public void delete(@PathVariable Long accountId) {
+        accountService.delete(accountId);
     }
 }

@@ -6,7 +6,6 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 public record InvestmentRequest(
-
         @NotBlank
         @Size(max = 150)
         String name,

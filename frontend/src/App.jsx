@@ -13,6 +13,7 @@ import Dashboard from './pages/dashboard/Dashboard';
 import Accounts from './pages/accounts/Accounts';
 import AccountDetails from './pages/account-details/AccountDetails';
 import Transactions from './pages/transactions/Transactions';
+import ScheduledTransactions from './pages/scheduled-transactions/ScheduledTransactions';
 import Investments from './pages/investments/Investments';
 import InvestmentCatalog from './pages/investment-catalog/InvestmentCatalog';
 import Trades from './pages/trades/Trades';
@@ -35,6 +36,7 @@ function App() {
                             <Route path="/accounts" element={<Accounts />} />
                             <Route path="/accounts/:id" element={<AccountDetails />} />
                             <Route path="/transactions" element={<Transactions />} />
+                            <Route path="/scheduled-transactions" element={<ScheduledTransactions />} />
                             <Route path="/investments" element={<Investments />} />
                             <Route path="/investments/catalog" element={<InvestmentCatalog />} />
                             <Route path="/trades" element={<Trades />} />

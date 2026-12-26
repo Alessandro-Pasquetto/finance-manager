@@ -1,0 +1,463 @@
+.scheduled-transactions-page {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 90%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 30px 30px;
+    box-sizing: border-box;
+    color: var(--text-primary);
+}
+
+/* Header */
+
+.scheduled-transactions-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.scheduled-transactions-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.scheduled-transactions-header p {
+    margin: 8px 0 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.scheduled-transactions-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.scheduled-back-button,
+.scheduled-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.scheduled-back-button {
+    background-color: var(--card-background);
+    color: var(--text-primary);
+    border-radius: 6px;
+}
+
+.scheduled-back-button:hover {
+    background-color: var(--background-secondary);
+}
+
+.scheduled-add-button {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    border-radius: 8px;
+}
+
+.scheduled-add-button:hover {
+    opacity: 0.9;
+}
+
+.scheduled-back-button:disabled,
+.scheduled-add-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Summary */
+
+.scheduled-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.scheduled-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 22px;
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.scheduled-summary-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.scheduled-summary-top > span,
+.scheduled-summary-card > span {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.scheduled-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+.scheduled-summary-icon.income-icon {
+    color: #16a34a;
+    background-color: rgba(22, 163, 74, 0.12);
+}
+
+.scheduled-summary-icon.expense-icon {
+    color: #dc2626;
+    background-color: rgba(220, 38, 38, 0.12);
+}
+
+.scheduled-summary-icon.active-icon {
+    color: #8b5cf6;
+    background-color: rgba(139, 92, 246, 0.12);
+}
+
+.scheduled-summary-card h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Colors */
+
+.positive {
+    color: var(--success-color);
+}
+
+.negative {
+    color: var(--danger-color);
+}
+
+/* Scheduled List */
+
+.scheduled-list-section {
+    min-width: 0;
+    padding: 24px;
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.scheduled-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.scheduled-section-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.scheduled-section-header > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.scheduled-section-header > div:first-child span {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* Filters */
+
+.scheduled-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    background-color: var(--background-secondary);
+    border-radius: 8px;
+}
+
+.scheduled-filters button {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.scheduled-filters button:hover {
+    color: var(--text-primary);
+}
+
+.scheduled-filters button.active {
+    background-color: var(--card-background);
+    color: var(--text-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Table */
+
+.scheduled-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.scheduled-table {
+    width: 100%;
+    min-width: 1250px;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.scheduled-table th,
+.scheduled-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 14px;
+}
+
+.scheduled-table th {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.scheduled-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.scheduled-table tbody tr:hover {
+    background-color: var(--background-secondary);
+}
+
+.scheduled-description {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+.scheduled-type-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 8px;
+}
+
+.scheduled-type-icon.income {
+    color: #16a34a;
+    background-color: rgba(22, 163, 74, 0.12);
+}
+
+.scheduled-type-icon.expense {
+    color: #dc2626;
+    background-color: rgba(220, 38, 38, 0.12);
+}
+
+.scheduled-type-icon.transfer {
+    color: #8b5cf6;
+    background-color: rgba(139, 92, 246, 0.12);
+}
+
+/* Status */
+
+.scheduled-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-active {
+    color: #16a34a;
+    background-color: rgba(22, 163, 74, 0.12);
+}
+
+.status-paused {
+    color: var(--text-secondary);
+    background-color: var(--background-secondary);
+}
+
+/* Row Actions */
+
+.scheduled-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.scheduled-action-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--card-background);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.scheduled-action-button:hover {
+    background-color: var(--background-secondary);
+    color: var(--text-primary);
+}
+
+.scheduled-action-button.delete:hover {
+    color: var(--danger-color);
+    border-color: var(--danger-color);
+}
+
+.scheduled-action-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Empty State */
+
+.scheduled-empty {
+    padding: 35px 12px !important;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .scheduled-transactions-page {
+        width: 100%;
+    }
+
+    .scheduled-summary {
+        gap: 14px;
+    }
+
+    .scheduled-summary-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 900px) {
+    .scheduled-transactions-page {
+        padding: 0 20px 30px;
+    }
+
+    .scheduled-list-section {
+        padding: 18px;
+    }
+
+    .scheduled-section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 750px) {
+    .scheduled-transactions-page {
+        padding: 0 15px 30px;
+    }
+
+    .scheduled-transactions-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .scheduled-transactions-actions {
+        width: 100%;
+    }
+
+    .scheduled-back-button,
+    .scheduled-add-button {
+        flex: 1;
+    }
+
+    .scheduled-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .scheduled-summary-card:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 500px) {
+    .scheduled-transactions-page {
+        padding: 0 10px 25px;
+        gap: 22px;
+    }
+
+    .scheduled-transactions-header h1 {
+        font-size: 24px;
+    }
+
+    .scheduled-transactions-actions {
+        flex-wrap: wrap;
+    }
+
+    .scheduled-back-button,
+    .scheduled-add-button {
+        min-width: 0;
+        padding: 9px 10px;
+        font-size: 13px;
+    }
+
+    .scheduled-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .scheduled-summary-card:last-child {
+        grid-column: auto;
+    }
+
+    .scheduled-list-section {
+        padding: 14px;
+    }
+
+    .scheduled-section-header {
+        gap: 15px;
+    }
+
+    .scheduled-filters {
+        width: 100%;
+    }
+
+    .scheduled-filters button {
+        flex: 1;
+        padding: 7px 8px;
+    }
+}

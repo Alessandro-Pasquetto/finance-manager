@@ -15,6 +15,7 @@ import java.util.List;
 
 @Service
 public class TransferService {
+
     private final TransferRepository transferRepository;
     private final TransactionRepository transactionRepository;
     private final AccountRepository accountRepository;
@@ -24,7 +25,8 @@ public class TransferService {
             TransferRepository transferRepository,
             TransactionRepository transactionRepository,
             AccountRepository accountRepository,
-            AuthenticatedUserService authenticatedUserService) {
+            AuthenticatedUserService authenticatedUserService
+    ) {
         this.transferRepository = transferRepository;
         this.transactionRepository = transactionRepository;
         this.accountRepository = accountRepository;
@@ -32,23 +34,23 @@ public class TransferService {
     }
 
     @Transactional
-    public List<TransactionResponse> createTransfer(TransferRequest request) {
+    public List<TransactionResponse> create(TransferRequest request) {
         var user = authenticatedUserService.getAuthenticatedUser();
 
         Account sourceAccount = accountRepository
                 .findByIdAndUser_Id(request.sourceAccountId(), user.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Source account not found"));
 
-        Account beneficiaryAccount = accountRepository
-                .findByIdAndUser_Id(request.beneficiaryAccountId(), user.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Beneficiary account not found"));
+        Account destinationAccount = accountRepository
+                .findByIdAndUser_Id(request.destinationAccountId(), user.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Destination account not found"));
 
-        if (sourceAccount.getId().equals(beneficiaryAccount.getId())) {
-            throw new IllegalArgumentException("Source and beneficiary accounts must be different");
+        if (sourceAccount.getId().equals(destinationAccount.getId())) {
+            throw new IllegalArgumentException("Source and destination accounts must be different");
         }
 
         sourceAccount.decreaseBalance(request.amount());
-        beneficiaryAccount.increaseBalance(request.amount());
+        destinationAccount.increaseBalance(request.amount());
 
         Transaction transactionFrom = new Transaction(
                 sourceAccount,
@@ -60,7 +62,7 @@ public class TransferService {
         );
 
         Transaction transactionTo = new Transaction(
-                beneficiaryAccount,
+                destinationAccount,
                 request.amount(),
                 TransactionType.TRANSFER_IN,
                 request.description(),
@@ -81,7 +83,7 @@ public class TransferService {
     }
 
     @Transactional
-    public void deleteTransfer(Long transactionId) {
+    public void delete(Long transactionId) {
         var user = authenticatedUserService.getAuthenticatedUser();
 
         Transfer transfer = transferRepository
@@ -95,12 +97,12 @@ public class TransferService {
                 .findByIdAndUser_Id(transactionFrom.getAccount().getId(), user.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Source account not found"));
 
-        Account beneficiaryAccount = accountRepository
+        Account destinationAccount = accountRepository
                 .findByIdAndUser_Id(transactionTo.getAccount().getId(), user.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Beneficiary account not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Destination account not found"));
 
         sourceAccount.increaseBalance(transactionFrom.getAmount());
-        beneficiaryAccount.decreaseBalance(transactionTo.getAmount());
+        destinationAccount.decreaseBalance(transactionTo.getAmount());
 
         transferRepository.delete(transfer);
         transactionRepository.deleteAll(List.of(transactionFrom, transactionTo));

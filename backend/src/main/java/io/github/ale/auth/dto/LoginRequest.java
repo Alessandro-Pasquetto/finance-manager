@@ -3,7 +3,6 @@ package io.github.ale.auth.dto;
 import jakarta.validation.constraints.NotBlank;
 
 public record LoginRequest(
-
         @NotBlank(message = "Username is required")
         String username,
 

@@ -15,6 +15,7 @@ import {
 import { accountsService } from '../../services/accountsService';
 import { investmentsService } from '../../services/investmentsService';
 import { positionsService } from '../../services/positionsService';
+import { tradesService } from '../../services/tradesService';
 import AddTrade from './AddTrade';
 import './Investments.css';
 
@@ -63,9 +64,13 @@ function Investments() {
     const [loadingAccounts, setLoadingAccounts] = useState(false);
     const [error, setError] = useState('');
 
+    const [savingTrade, setSavingTrade] = useState(false);
+    const [tradeError, setTradeError] = useState('');
+
     const loadPositions = useCallback(async () => {
         try {
             setError('');
+
             const data = await positionsService.getAll();
             setPositions(data);
         } catch (error) {
@@ -167,6 +172,7 @@ function Investments() {
     async function openAddTrade() {
         setLoadingAccounts(true);
         setError('');
+        setTradeError('');
 
         try {
             const [accountsData, investmentsData] = await Promise.all([
@@ -184,9 +190,31 @@ function Investments() {
         }
     }
 
-    async function handleTradeSuccess() {
+    async function handleSaveTrade(tradeData) {
+        try {
+            setTradeError('');
+            setSavingTrade(true);
+
+            await tradesService.create(tradeData);
+
+            setShowAddTrade(false);
+            setTradeError('');
+
+            await loadPositions();
+        } catch (error) {
+            setTradeError(
+                error.message || 'An error occurred while saving the trade.'
+            );
+        } finally {
+            setSavingTrade(false);
+        }
+    }
+
+    function closeTradeForm() {
+        if (savingTrade) return;
+
         setShowAddTrade(false);
-        await loadPositions();
+        setTradeError('');
     }
 
     return (
@@ -533,8 +561,10 @@ function Investments() {
                 <AddTrade
                     investments={investments}
                     accounts={accounts}
-                    onCancel={() => setShowAddTrade(false)}
-                    onSuccess={handleTradeSuccess}
+                    onCancel={closeTradeForm}
+                    onSave={handleSaveTrade}
+                    loading={savingTrade}
+                    error={tradeError}
                 />
             )}
         </div>

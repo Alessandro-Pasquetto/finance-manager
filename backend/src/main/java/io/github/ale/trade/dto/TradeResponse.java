@@ -22,6 +22,7 @@ public record TradeResponse(
         LocalDate date,
         LocalDateTime createdAt
 ) {
+
     public static TradeResponse from(Trade trade) {
         BigDecimal subtotal = trade.getQuantity().multiply(trade.getUnitPrice());
 

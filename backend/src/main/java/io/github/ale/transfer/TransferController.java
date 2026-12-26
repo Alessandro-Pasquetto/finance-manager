@@ -12,6 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/transfers")
 public class TransferController {
+
     private final TransferService transferService;
 
     public TransferController(TransferService transferService) {
@@ -20,13 +21,15 @@ public class TransferController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public List<TransactionResponse> createTransfer(@Valid @RequestBody TransferRequest request) {
-        return transferService.createTransfer(request);
+    public List<TransactionResponse> create(
+            @Valid @RequestBody TransferRequest request
+    ) {
+        return transferService.create(request);
     }
 
     @DeleteMapping("/by-transaction/{transactionId}")
-    public ResponseEntity<Void> deleteTransfer(@PathVariable Long transactionId) {
-        transferService.deleteTransfer(transactionId);
+    public ResponseEntity<Void> delete(@PathVariable Long transactionId) {
+        transferService.delete(transactionId);
         return ResponseEntity.noContent().build();
     }
 }

@@ -89,6 +89,8 @@ function Transactions() {
     const [actionError, setActionError] = useState('');
     const [deletingTransactionId, setDeletingTransactionId] = useState(null);
     const [showAddTransaction, setShowAddTransaction] = useState(false);
+    const [savingTransaction, setSavingTransaction] = useState(false);
+    const [saveError, setSaveError] = useState('');
 
     useEffect(() => {
         async function fetchData() {
@@ -130,12 +132,54 @@ function Transactions() {
         );
 
         setShowAddTransaction(false);
+        setSaveError('');
 
         try {
             const updatedAccounts = await accountsService.getAll();
             setAccounts(updatedAccounts);
         } catch {
-            setActionError('Transaction created, but unable to refresh account balances.');
+            setActionError(
+                'Transaction created, but unable to refresh account balances.'
+            );
+        }
+    }
+
+    async function handleCreateTransaction(formData) {
+        try {
+            setSaveError('');
+            setSavingTransaction(true);
+
+            let createdTransactions;
+
+            if (formData.type === 'TRANSFER') {
+                const transferRequest = {
+                    sourceAccountId: Number(formData.accountId),
+                    destinationAccountId: Number(formData.destinationAccountId),
+                    amount: Number(formData.amount),
+                    description: formData.description,
+                    date: formData.date
+                };
+
+                createdTransactions = await transfersService.create(transferRequest);
+            } else {
+                createdTransactions = await transactionsService.create(
+                    Number(formData.accountId),
+                    {
+                        amount: Number(formData.amount),
+                        type: formData.type,
+                        description: formData.description,
+                        category: formData.category,
+                        date: formData.date
+                    }
+                );
+            }
+
+            await handleCreateSuccess(createdTransactions);
+
+        } catch (error) {
+            setSaveError(error.message || 'Unable to create transaction.');
+        } finally {
+            setSavingTransaction(false);
         }
     }
 
@@ -247,13 +291,22 @@ function Transactions() {
                     <p>Manage and track your financial transactions.</p>
                 </div>
 
-                <button
-                    className="add-transaction-button"
-                    onClick={() => setShowAddTransaction(true)}
-                >
-                    <span>+</span>
-                    Add Transaction
-                </button>
+                <div className="transactions-header-actions">
+                    <Link
+                        to="/scheduled-transactions"
+                        className="scheduled-transactions-button"
+                    >
+                        Scheduled Transactions
+                    </Link>
+
+                    <button
+                        className="add-transaction-button"
+                        onClick={() => setShowAddTransaction(true)}
+                    >
+                        <span>+</span>
+                        Add Transaction
+                    </button>
+                </div>
             </div>
 
             <div className="transactions-summary">
@@ -358,12 +411,12 @@ function Transactions() {
                     <table className="transactions-table">
                         <thead>
                         <tr>
-                            <th>Amount</th>
-                            <th>Description</th>
-                            <th>Type</th>
-                            <th>Category</th>
-                            <th>Account</th>
                             <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Account</th>
+                            <th>Amount</th>
                             <th></th>
                         </tr>
                         </thead>
@@ -380,22 +433,19 @@ function Transactions() {
 
                                 return (
                                     <tr key={transaction.id}>
-                                        <td className={`transaction-amount ${positiveTypes.includes(transaction.type) ? 'positive' : 'negative'}`}>
-                                            {positiveTypes.includes(transaction.type) ? '+' : '-'}
-                                            {formatCurrency(Number(transaction.amount))}
-                                        </td>
+                                        <td>{formatDate(transaction.date)}</td>
 
                                         <td className="transaction-description">
                                             {transaction.description}
                                         </td>
+
+                                        <td>{transaction.category}</td>
 
                                         <td>
                                                 <span className={`transaction-type ${transaction.type.toLowerCase()}`}>
                                                     {formatTransactionType(transaction.type)}
                                                 </span>
                                         </td>
-
-                                        <td>{transaction.category}</td>
 
                                         <td>
                                             <Link
@@ -406,7 +456,10 @@ function Transactions() {
                                             </Link>
                                         </td>
 
-                                        <td>{formatDate(transaction.date)}</td>
+                                        <td className={`transaction-amount ${positiveTypes.includes(transaction.type) ? 'positive' : 'negative'}`}>
+                                            {positiveTypes.includes(transaction.type) ? '+' : '-'}
+                                            {formatCurrency(Number(transaction.amount))}
+                                        </td>
 
                                         <td className="transaction-actions">
                                             {['INCOME', 'EXPENSE', 'TRANSFER_IN', 'TRANSFER_OUT'].includes(transaction.type) && (
@@ -454,8 +507,15 @@ function Transactions() {
             {showAddTransaction && (
                 <AddTransaction
                     accounts={accounts}
-                    onCancel={() => setShowAddTransaction(false)}
-                    onSuccess={handleCreateSuccess}
+                    onCancel={() => {
+                        if (!savingTransaction) {
+                            setShowAddTransaction(false);
+                            setSaveError('');
+                        }
+                    }}
+                    onSave={handleCreateTransaction}
+                    loading={savingTransaction}
+                    error={saveError}
                 />
             )}
         </div>

@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { investmentsService } from '../../services/investmentsService';
 import './InvestmentForm.css';
 
-function InvestmentForm({ investment, onSuccess, onCancel }) {
+function InvestmentForm({ investment, onSave, onCancel, loading, error }) {
     const isModifying = investment !== null && investment !== undefined;
 
     const [formData, setFormData] = useState({
@@ -14,49 +13,28 @@ function InvestmentForm({ investment, onSuccess, onCancel }) {
         currency: investment?.currency ?? 'EUR',
         currentUnitPrice: investment?.currentUnitPrice ?? ''
     });
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
 
     function handleChange(event) {
         const { name, value } = event.target;
         setFormData(current => ({ ...current, [name]: value }));
     }
 
-    async function handleSubmit(event) {
+    function handleSubmit(event) {
         event.preventDefault();
-        setError('');
 
-        try {
-            setLoading(true);
+        const investmentData = {
+            name: formData.name.trim(),
+            isin: formData.isin.trim() || null,
+            ticker: formData.ticker.trim() || null,
+            exchange: formData.exchange.trim() || null,
+            category: formData.category,
+            currency: formData.currency,
+            currentUnitPrice: formData.currentUnitPrice === ''
+                ? null
+                : formData.currentUnitPrice
+        };
 
-            const investmentData = {
-                name: formData.name.trim(),
-                isin: formData.isin.trim() || null,
-                ticker: formData.ticker.trim() || null,
-                exchange: formData.exchange.trim() || null,
-                category: formData.category,
-                currency: formData.currency,
-                currentUnitPrice: formData.currentUnitPrice === ''
-                    ? null
-                    : formData.currentUnitPrice
-            };
-
-            if (isModifying) {
-                await investmentsService.update(investment.id, investmentData);
-            } else {
-                await investmentsService.create(investmentData);
-            }
-
-            await onSuccess();
-        } catch (error) {
-            setError(error.message || (
-                isModifying
-                    ? 'Unable to update investment.'
-                    : 'Unable to create investment.'
-            ));
-        } finally {
-            setLoading(false);
-        }
+        onSave(investmentData);
     }
 
     return (
@@ -203,6 +181,7 @@ function InvestmentForm({ investment, onSuccess, onCancel }) {
                     >
                         Cancel
                     </button>
+
                     <button
                         type="submit"
                         className="investment-form-save-button"

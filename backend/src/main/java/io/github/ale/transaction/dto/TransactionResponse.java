@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record TransactionResponse(
-
         Long id,
         Long accountId,
         BigDecimal amount,
@@ -18,6 +17,7 @@ public record TransactionResponse(
         LocalDate date,
         LocalDateTime createdAt
 ) {
+
     public static TransactionResponse from(Transaction transaction) {
         return new TransactionResponse(
                 transaction.getId(),

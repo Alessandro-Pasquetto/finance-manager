@@ -9,12 +9,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record TransferRequest(
-
         @NotNull
         Long sourceAccountId,
 
         @NotNull
-        Long beneficiaryAccountId,
+        Long destinationAccountId,
 
         @NotNull
         @DecimalMin(value = "0.01", message = "Amount must be greater than zero")

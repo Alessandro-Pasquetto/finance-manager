@@ -26,7 +26,7 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public List<AccountResponse> getAccounts() {
+    public List<AccountResponse> getAll() {
         User user = authenticatedUserService.getAuthenticatedUser();
 
         return accountRepository.findAllByUser_Id(user.getId())
@@ -36,7 +36,7 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public AccountResponse getAccount(Long accountId) {
+    public AccountResponse getById(Long accountId) {
         User user = authenticatedUserService.getAuthenticatedUser();
 
         Account account = accountRepository.findByIdAndUser_Id(accountId, user.getId())
@@ -49,7 +49,7 @@ public class AccountService {
     }
 
     @Transactional
-    public AccountResponse createAccount(CreateAccountRequest request) {
+    public AccountResponse create(CreateAccountRequest request) {
         User user = authenticatedUserService.getAuthenticatedUser();
 
         Account account = new Account(
@@ -66,7 +66,7 @@ public class AccountService {
     }
 
     @Transactional
-    public void deleteAccount(Long accountId) {
+    public void delete(Long accountId) {
         User user = authenticatedUserService.getAuthenticatedUser();
 
         Account account = accountRepository.findByIdAndUser_Id(accountId, user.getId())

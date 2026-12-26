@@ -1,6 +1,7 @@
 package io.github.ale.auth;
 
 import io.github.ale.auth.dto.LoginRequest;
+import io.github.ale.scheduledTransaction.ScheduledTransactionService;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,14 +22,17 @@ public class AuthController {
     private final AuthService authService;
     private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
     private final SecurityContextRepository securityContextRepository;
+    private final ScheduledTransactionService scheduledTransactionService;
 
     public AuthController(
             AuthService authService,
             SessionAuthenticationStrategy sessionAuthenticationStrategy,
-            SecurityContextRepository securityContextRepository) {
+            SecurityContextRepository securityContextRepository,
+            ScheduledTransactionService scheduledTransactionService) {
         this.authService = authService;
         this.sessionAuthenticationStrategy = sessionAuthenticationStrategy;
         this.securityContextRepository = securityContextRepository;
+        this.scheduledTransactionService = scheduledTransactionService;
     }
 
     @PostMapping("/login")
@@ -57,6 +61,8 @@ public class AuthController {
                 httpRequest,
                 httpResponse
         );
+
+        scheduledTransactionService.executeDueScheduledTransactions();
 
         return ResponseEntity.ok().build();
     }
