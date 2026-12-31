@@ -356,8 +356,8 @@ function Trades() {
                 </div>
 
                 {error && (
-                    <div className="trades-message trades-error">
-                        {error}
+                    <div className="trades-message">
+                        <p className="error-message">{error}</p>
                     </div>
                 )}
 

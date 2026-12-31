@@ -280,7 +280,11 @@ function Transactions() {
     }
 
     if (error) {
-        return <div className="transactions-page">{error}</div>;
+        return (
+            <div className="transactions-page">
+                <p className="error-message">{error}</p>
+            </div>
+        );
     }
 
     return (
@@ -404,7 +408,7 @@ function Transactions() {
                 </div>
 
                 {actionError && (
-                    <p className="transaction-action-error">{actionError}</p>
+                    <p className="error-message">{actionError}</p>
                 )}
 
                 <div className="transactions-table-wrapper">
@@ -442,9 +446,9 @@ function Transactions() {
                                         <td>{transaction.category}</td>
 
                                         <td>
-                                                <span className={`transaction-type ${transaction.type.toLowerCase()}`}>
-                                                    {formatTransactionType(transaction.type)}
-                                                </span>
+                                            <span className={`transaction-type ${transaction.type.toLowerCase()}`}>
+                                                {formatTransactionType(transaction.type)}
+                                            </span>
                                         </td>
 
                                         <td>

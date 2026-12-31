@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import './AddAccount.css';
 
-function AddAccount({ onClose, onSave }) {
+function AddAccount({ onClose, onSave, error, saving }) {
     const [formData, setFormData] = useState({
         name: '',
         bank: '',
@@ -12,6 +12,7 @@ function AddAccount({ onClose, onSave }) {
 
     function handleChange(event) {
         const { name, value } = event.target;
+
         setFormData(prev => ({
             ...prev,
             [name]: value
@@ -29,16 +30,21 @@ function AddAccount({ onClose, onSave }) {
 
     return (
         <div className="add-account-overlay">
-            <div className="add-account-modal" onClick={event => event.stopPropagation()}>
+            <div
+                className="add-account-modal"
+                onClick={event => event.stopPropagation()}
+            >
                 <div className="add-account-header">
                     <div>
                         <h2>Add Account</h2>
                         <p>Enter the details of your bank account.</p>
                     </div>
+
                     <button
                         type="button"
                         className="close-modal-button"
                         onClick={onClose}
+                        disabled={saving}
                     >
                         <X size={20} />
                     </button>
@@ -56,6 +62,7 @@ function AddAccount({ onClose, onSave }) {
                                 value={formData.name}
                                 onChange={handleChange}
                                 required
+                                disabled={saving}
                             />
                         </div>
 
@@ -69,6 +76,7 @@ function AddAccount({ onClose, onSave }) {
                                 value={formData.bank}
                                 onChange={handleChange}
                                 required
+                                disabled={saving}
                             />
                         </div>
 
@@ -82,11 +90,14 @@ function AddAccount({ onClose, onSave }) {
                                 value={formData.iban}
                                 onChange={handleChange}
                                 required
+                                disabled={saving}
                             />
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="account-initial-balance">Initial Balance (€)</label>
+                            <label htmlFor="account-initial-balance">
+                                Initial Balance (€)
+                            </label>
                             <input
                                 id="account-initial-balance"
                                 type="number"
@@ -97,20 +108,31 @@ function AddAccount({ onClose, onSave }) {
                                 value={formData.initialBalance}
                                 onChange={handleChange}
                                 required
+                                disabled={saving}
                             />
                         </div>
                     </div>
+
+                    {error && (
+                        <p className="error-message">{error}</p>
+                    )}
 
                     <div className="add-account-actions">
                         <button
                             type="button"
                             className="cancel-account-button"
                             onClick={onClose}
+                            disabled={saving}
                         >
                             Cancel
                         </button>
-                        <button type="submit" className="save-account-button">
-                            Save Account
+
+                        <button
+                            type="submit"
+                            className="save-account-button"
+                            disabled={saving}
+                        >
+                            {saving ? 'Saving...' : 'Save Account'}
                         </button>
                     </div>
                 </form>

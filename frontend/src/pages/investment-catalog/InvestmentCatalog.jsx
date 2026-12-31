@@ -192,8 +192,8 @@ function InvestmentCatalog() {
                 </div>
 
                 {error && (
-                    <div className="investment-catalog-message investment-catalog-error">
-                        {error}
+                    <div className="investment-catalog-message">
+                        <p className="error-message">{error}</p>
                     </div>
                 )}
 

@@ -169,7 +169,7 @@ function InvestmentForm({ investment, onSave, onCancel, loading, error }) {
                 </div>
 
                 {error && (
-                    <p className="investment-form-error">{error}</p>
+                    <p className="error-message">{error}</p>
                 )}
 
                 <div className="investment-form-actions">

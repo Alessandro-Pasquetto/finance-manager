@@ -80,12 +80,6 @@
     box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
 }
 
-.transaction-form-error {
-    color: var(--danger-color);
-    font-size: 13px;
-    margin: 0 0 16px;
-}
-
 .transaction-modal-actions {
     display: flex;
     justify-content: flex-end;

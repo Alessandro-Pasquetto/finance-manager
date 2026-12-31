@@ -121,14 +121,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Error */
-
-.trade-form-error {
-    color: var(--danger-color);
-    font-size: 13px;
-    margin: 16px 0 0;
-}
-
 /* Actions */
 
 .trade-form-actions {

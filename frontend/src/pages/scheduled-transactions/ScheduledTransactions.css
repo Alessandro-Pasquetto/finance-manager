@@ -348,6 +348,12 @@
     cursor: not-allowed;
 }
 
+.scheduled-action-button:disabled:hover {
+    background-color: var(--card-background);
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+}
+
 /* Empty State */
 
 .scheduled-empty {

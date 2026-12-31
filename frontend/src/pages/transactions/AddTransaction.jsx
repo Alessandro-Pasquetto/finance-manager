@@ -145,6 +145,21 @@ function AddTransaction({ accounts, onCancel, onSave, loading, error }) {
                         </div>
                     )}
 
+                    <div className="transaction-form-group">
+                        <label htmlFor="description">Description</label>
+                        <input
+                            id="description"
+                            name="description"
+                            type="text"
+                            maxLength="255"
+                            placeholder="e.g. Grocery Shopping"
+                            value={formData.description}
+                            onChange={handleChange}
+                            required
+                            disabled={loading}
+                        />
+                    </div>
+
                     {!isTransfer && (
                         <div className="transaction-form-group">
                             <label htmlFor="category">Category</label>
@@ -163,21 +178,6 @@ function AddTransaction({ accounts, onCancel, onSave, loading, error }) {
                     )}
 
                     <div className="transaction-form-group">
-                        <label htmlFor="description">Description</label>
-                        <input
-                            id="description"
-                            name="description"
-                            type="text"
-                            maxLength="255"
-                            placeholder="e.g. Grocery Shopping"
-                            value={formData.description}
-                            onChange={handleChange}
-                            required
-                            disabled={loading}
-                        />
-                    </div>
-
-                    <div className="transaction-form-group">
                         <label htmlFor="date">Date</label>
                         <input
                             id="date"
@@ -191,7 +191,7 @@ function AddTransaction({ accounts, onCancel, onSave, loading, error }) {
                     </div>
 
                     {error && (
-                        <p className="transaction-form-error">{error}</p>
+                        <p className="error-message">{error}</p>
                     )}
 
                     <div className="transaction-modal-actions">

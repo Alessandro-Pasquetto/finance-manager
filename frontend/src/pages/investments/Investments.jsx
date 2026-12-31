@@ -240,7 +240,7 @@ function Investments() {
             </div>
 
             {error && (
-                <p className="investment-error">{error}</p>
+                <p className="error-message">{error}</p>
             )}
 
             {loadingPositions ? (

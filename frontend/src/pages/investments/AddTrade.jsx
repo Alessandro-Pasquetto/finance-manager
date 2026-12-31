@@ -241,7 +241,7 @@ function AddTrade({
                     </div>
 
                     {(validationError || error) && (
-                        <p className="trade-form-error">
+                        <p className="error-message">
                             {validationError || error}
                         </p>
                     )}

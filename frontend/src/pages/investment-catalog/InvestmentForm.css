@@ -71,12 +71,6 @@
     opacity: 0.7;
 }
 
-.investment-form-error {
-    color: var(--danger-color);
-    font-size: 13px;
-    margin: 16px 0 0;
-}
-
 .investment-form-actions {
     display: flex;
     justify-content: flex-end;

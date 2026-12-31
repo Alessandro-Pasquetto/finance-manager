@@ -393,14 +393,6 @@
     outline-offset: 2px;
 }
 
-/* Action Error */
-
-.transaction-action-error {
-    margin: 0;
-    color: var(--danger-color);
-    font-size: 13px;
-}
-
 /* Responsive */
 
 @media (max-width: 1100px) {

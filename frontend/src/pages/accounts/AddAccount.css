@@ -131,6 +131,19 @@
     background-color: #1d4ed8;
 }
 
+.close-modal-button:disabled,
+.cancel-account-button:disabled,
+.save-account-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.close-modal-button:disabled:hover,
+.cancel-account-button:disabled:hover,
+.save-account-button:disabled:hover {
+    background-color: inherit;
+}
+
 @media (max-width: 480px) {
     .add-account-modal {
         padding: 22px;

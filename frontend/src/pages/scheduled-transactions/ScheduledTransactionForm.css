@@ -10,6 +10,7 @@
 }
 
 .scheduled-modal {
+    box-sizing: border-box;
     width: 100%;
     max-width: 550px;
     max-height: 90vh;
@@ -95,14 +96,6 @@
     gap: 16px;
 }
 
-/* Error */
-
-.scheduled-form-error {
-    color: var(--danger-color);
-    font-size: 13px;
-    margin: 0 0 16px;
-}
-
 /* Modal Actions */
 
 .scheduled-modal-actions {
@@ -146,6 +139,10 @@
 .scheduled-confirm-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+.scheduled-confirm-button:disabled:hover {
+    background-color: var(--primary-color);
 }
 
 /* Responsive */

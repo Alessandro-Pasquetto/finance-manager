@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Wallet, ChevronRight } from 'lucide-react';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import AddAccount from './AddAccount';
 import { accountsService } from '../../services/accountsService';
 import './Accounts.css';
@@ -23,7 +23,9 @@ function Accounts() {
     const [accounts, setAccounts] = useState([]);
     const [showAddAccount, setShowAddAccount] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
+    const [saveError, setSaveError] = useState('');
 
     useEffect(() => {
         async function fetchAccounts() {
@@ -54,15 +56,25 @@ function Accounts() {
 
     async function handleAddAccount(newAccount) {
         try {
-            setError('');
+            setSaveError('');
+            setSaving(true);
 
             const createdAccount = await accountsService.create(newAccount);
 
             setAccounts(prev => [...prev, createdAccount]);
             setShowAddAccount(false);
         } catch (error) {
-            setError(error.message);
+            setSaveError(error.message);
+        } finally {
+            setSaving(false);
         }
+    }
+
+    function handleCloseModal() {
+        if (saving) return;
+
+        setShowAddAccount(false);
+        setSaveError('');
     }
 
     function renderPercentageLabel({
@@ -144,12 +156,13 @@ function Accounts() {
                         <div className="distribution-legend">
                             {accounts.map((account, index) => (
                                 <div className="legend-item" key={account.id}>
-                        <span
-                            className="legend-color"
-                            style={{
-                                backgroundColor: COLORS[index % COLORS.length]
-                            }}
-                        />
+                                    <span
+                                        className="legend-color"
+                                        style={{
+                                            backgroundColor: COLORS[index % COLORS.length]
+                                        }}
+                                    />
+
                                     <div className="legend-info">
                                         <span>{account.name}</span>
                                         <strong>
@@ -168,9 +181,13 @@ function Accounts() {
             <section className="accounts-list-section">
                 <div className="accounts-list-header">
                     <h2>Your Accounts</h2>
+
                     <button
                         className="add-account-button"
-                        onClick={() => setShowAddAccount(true)}
+                        onClick={() => {
+                            setSaveError('');
+                            setShowAddAccount(true);
+                        }}
                     >
                         <Plus size={18} />
                         Add Account
@@ -213,8 +230,10 @@ function Accounts() {
 
             {showAddAccount && (
                 <AddAccount
-                    onClose={() => setShowAddAccount(false)}
+                    onClose={handleCloseModal}
                     onSave={handleAddAccount}
+                    error={saveError}
+                    saving={saving}
                 />
             )}
         </div>

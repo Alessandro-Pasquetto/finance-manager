@@ -202,7 +202,7 @@ function Dashboard() {
     if (error) {
         return (
             <div className="dashboard-page">
-                <p className="dashboard-error">{error}</p>
+                <p className="error-message">{error}</p>
             </div>
         );
     }

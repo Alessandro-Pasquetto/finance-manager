@@ -142,14 +142,6 @@
     outline-offset: 3px;
 }
 
-/* Error */
-
-.dashboard-error {
-    color: var(--error-color, #dc2626);
-    margin: 0;
-    font-size: 14px;
-}
-
 /* Chart */
 
 .dashboard-chart {

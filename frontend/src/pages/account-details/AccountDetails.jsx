@@ -245,7 +245,8 @@ function AccountDetails() {
     const [transactions, setTransactions] = useState([]);
     const [period, setPeriod] = useState('6');
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [loadError, setLoadError] = useState('');
+    const [deleteError, setDeleteError] = useState('');
     const [ibanCopied, setIbanCopied] = useState(false);
     const [deleting, setDeleting] = useState(false);
 
@@ -271,13 +272,13 @@ function AccountDetails() {
 
         try {
             setDeleting(true);
-            setError('');
+            setDeleteError('');
 
             await accountsService.delete(id);
 
             navigate('/accounts');
         } catch (err) {
-            setError(
+            setDeleteError(
                 err.response?.data?.message ||
                 'Unable to delete account.'
             );
@@ -291,7 +292,7 @@ function AccountDetails() {
         async function loadAccountDetails() {
             try {
                 setLoading(true);
-                setError('');
+                setLoadError('');
 
                 const [accountResponse, transactionsResponse] = await Promise.all([
                     accountsService.getById(id),
@@ -313,7 +314,7 @@ function AccountDetails() {
                 );
             } catch (err) {
                 if (!ignore) {
-                    setError(
+                    setLoadError(
                         err.response?.data?.message ||
                         'Unable to load account details.'
                     );
@@ -365,10 +366,10 @@ function AccountDetails() {
         );
     }
 
-    if (error && !account) {
+    if (loadError && !account) {
         return (
             <div className="account-details-error">
-                <p>{error}</p>
+                <p className="error-message">{loadError}</p>
                 <Link to="/accounts" className="back-link">
                     Back to accounts
                 </Link>
@@ -417,9 +418,9 @@ function AccountDetails() {
                 </div>
             </div>
 
-            {error && (
+            {deleteError && (
                 <div className="account-delete-error">
-                    {error}
+                    <p className="error-message">{deleteError}</p>
                 </div>
             )}
 

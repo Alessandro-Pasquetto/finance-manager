@@ -310,17 +310,15 @@ function ScheduledTransactions() {
 
             {error && (
                 <div className="scheduled-error">
-                    {error}
+                    <p className="error-message">{error}</p>
                     <button onClick={loadTransactions}>
                         Retry
                     </button>
                 </div>
             )}
 
-            {actionError && (
-                <div className="scheduled-error">
-                    {actionError}
-                </div>
+            {actionError && !showModal && (
+                <p className="error-message">{actionError}</p>
             )}
 
             {/* Summary */}

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import './ScheduledTransactionForm.css';
 
+const currencyFormatter = new Intl.NumberFormat('en-IE', {
+    style: 'currency',
+    currency: 'EUR'
+});
+
 const emptyFormData = {
     description: '',
     type: 'EXPENSE',
@@ -81,10 +86,7 @@ function ScheduledTransactionForm({
             return;
         }
 
-        if (
-            isTransfer &&
-            !formData.destinationAccountId
-        ) {
+        if (isTransfer && !formData.destinationAccountId) {
             setValidationError('Please select a destination account.');
             return;
         }
@@ -208,7 +210,7 @@ function ScheduledTransactionForm({
                                     key={account.id}
                                     value={account.id}
                                 >
-                                    {account.name}
+                                    {account.name} ({currencyFormatter.format(Number(account.balance))})
                                 </option>
                             ))}
                         </select>
@@ -237,7 +239,7 @@ function ScheduledTransactionForm({
                                             key={account.id}
                                             value={account.id}
                                         >
-                                            {account.name}
+                                            {account.name} ({currencyFormatter.format(Number(account.balance))})
                                         </option>
                                     ))}
                             </select>
@@ -307,7 +309,7 @@ function ScheduledTransactionForm({
                     </div>
 
                     {(validationError || error) && (
-                        <p className="scheduled-form-error">
+                        <p className="error-message">
                             {validationError || error}
                         </p>
                     )}
